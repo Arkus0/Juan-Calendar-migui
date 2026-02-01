@@ -5,6 +5,7 @@ import '../providers/app_providers.dart';
 import '../providers/data_providers.dart';
 import '../models/tarea.dart';
 import '../widgets/task_card.dart';
+import '../widgets/empty_state.dart';
 import 'task_form_screen.dart';
 
 class AgendaScreen extends ConsumerWidget {
@@ -35,7 +36,7 @@ class AgendaScreen extends ConsumerWidget {
       if (viewMode == AgendaViewMode.day) {
         filteredTasks = tasks.where((t) => isSameDate(t.fecha, selectedDate)).toList();
         if (filteredTasks.isEmpty) {
-           return [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas para hoy")))];
+           return [const EmptyState(message: "No hay tareas para hoy")];
         }
         return filteredTasks.map((t) => TaskCard(
           tarea: t,
@@ -72,7 +73,7 @@ class AgendaScreen extends ConsumerWidget {
             onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
           )));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas esta semana")))] : widgets;
+        return widgets.isEmpty ? [const EmptyState(message: "No hay tareas esta semana")] : widgets;
 
       } else {
         // Month
@@ -100,7 +101,7 @@ class AgendaScreen extends ConsumerWidget {
             onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
           )));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas este mes")))] : widgets;
+        return widgets.isEmpty ? [const EmptyState(message: "No hay tareas este mes")] : widgets;
       }
     }
 
@@ -134,6 +135,7 @@ class AgendaScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'agenda_fab',
+        tooltip: 'Añadir tarea',
         onPressed: () {
           Navigator.push(
             context,
