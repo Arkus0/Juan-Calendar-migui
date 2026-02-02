@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/data_providers.dart';
 import '../providers/settings_provider.dart';
 import '../services/whatsapp_service.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/contact_card.dart';
 import 'contact_form_screen.dart';
 
@@ -27,7 +28,11 @@ class ContactsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: contacts.isEmpty
-          ? const Center(child: Text("No tienes contactos guardados."))
+          ? const EmptyState(
+              icon: Icons.people_outline,
+              title: "No tienes contactos guardados",
+              subtitle: "Añade personas para enviarles tu dossier.",
+            )
           : ListView.builder(
               itemCount: contacts.length,
               itemBuilder: (context, index) {
@@ -40,6 +45,7 @@ class ContactsScreen extends ConsumerWidget {
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'contacts_fab',
+        tooltip: 'Añadir contacto',
         onPressed: () {
           Navigator.push(
             context,
