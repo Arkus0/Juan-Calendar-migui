@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_providers.dart';
 import '../providers/data_providers.dart';
 import '../models/tarea.dart';
+import '../models/agenda_item.dart';
 import '../widgets/task_card.dart';
 import 'task_form_screen.dart';
 
@@ -29,18 +30,14 @@ class AgendaScreen extends ConsumerWidget {
       return d1.year == d2.year && d1.month == d2.month && d1.day == d2.day;
     }
 
-    List<Widget> buildTaskList() {
+    List<AgendaItem> generateAgendaItems() {
       List<Tarea> filteredTasks = [];
+      List<AgendaItem> items = [];
 
       if (viewMode == AgendaViewMode.day) {
         filteredTasks = tasks.where((t) => isSameDate(t.fecha, selectedDate)).toList();
-        if (filteredTasks.isEmpty) {
-           return [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas para hoy")))];
-        }
-        return filteredTasks.map((t) => TaskCard(
-          tarea: t,
-          onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-        )).toList();
+        if (filteredTasks.isEmpty) return []; // Empty handled in build
+        items.addAll(filteredTasks.map((t) => AgendaTaskItem(t)));
 
       } else if (viewMode == AgendaViewMode.week) {
         final start = getStartOfWeek(selectedDate);
@@ -52,32 +49,28 @@ class AgendaScreen extends ConsumerWidget {
           !t.fecha.isAfter(end.add(const Duration(seconds: 1)))
         ).toList();
 
+        if (filteredTasks.isEmpty) return [];
+
         // Group by day
         filteredTasks.sort((a, b) => a.fecha.compareTo(b.fecha));
 
         Map<String, List<Tarea>> grouped = {};
         for (var t in filteredTasks) {
-          final dateStr = DateFormat('EEEE, d MMM', 'es').format(t.fecha); // Need 'es' locale, but assuming default/system
+          final dateStr = DateFormat('EEEE, d MMM', 'es').format(t.fecha);
           grouped.putIfAbsent(dateStr, () => []).add(t);
         }
 
-        List<Widget> widgets = [];
         grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
+          items.add(AgendaHeader(key));
+          items.addAll(value.map((t) => AgendaTaskItem(t)));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas esta semana")))] : widgets;
 
       } else {
         // Month
         // Filter
         filteredTasks = tasks.where((t) => t.fecha.year == selectedDate.year && t.fecha.month == selectedDate.month).toList();
+
+        if (filteredTasks.isEmpty) return [];
 
         // Group by week
         filteredTasks.sort((a, b) => a.fecha.compareTo(b.fecha));
@@ -89,20 +82,15 @@ class AgendaScreen extends ConsumerWidget {
           grouped.putIfAbsent(weekStr, () => []).add(t);
         }
 
-        List<Widget> widgets = [];
         grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
+          items.add(AgendaHeader(key));
+          items.addAll(value.map((t) => AgendaTaskItem(t)));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas este mes")))] : widgets;
       }
+      return items;
     }
+
+    final agendaItems = generateAgendaItems();
 
     return Scaffold(
       body: Column(
@@ -126,9 +114,42 @@ class AgendaScreen extends ConsumerWidget {
              child: Text("Fecha seleccionada: ${DateFormat('d/MM/yyyy').format(selectedDate)}", style: const TextStyle(color: Colors.grey)),
           ),
           Expanded(
-            child: ListView(
-              children: buildTaskList(),
-            ),
+            child: agendaItems.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      viewMode == AgendaViewMode.day
+                          ? "No hay tareas para hoy"
+                          : viewMode == AgendaViewMode.week
+                              ? "No hay tareas esta semana"
+                              : "No hay tareas este mes"
+                    )
+                  )
+                )
+              : ListView.builder(
+                  itemCount: agendaItems.length,
+                  itemBuilder: (context, index) {
+                    final item = agendaItems[index];
+                    if (item is AgendaHeader) {
+                      return Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          item.title,
+                          style: viewMode == AgendaViewMode.month
+                              ? const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)
+                              : const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      );
+                    } else if (item is AgendaTaskItem) {
+                      return TaskCard(
+                        tarea: item.task,
+                        onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(item.task.id),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
           ),
         ],
       ),
