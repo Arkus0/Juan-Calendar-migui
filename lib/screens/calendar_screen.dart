@@ -5,6 +5,7 @@ import '../providers/app_providers.dart';
 import '../providers/data_providers.dart';
 import '../models/evento.dart';
 import '../widgets/event_card.dart';
+import '../widgets/empty_state_widget.dart';
 import 'event_form_screen.dart';
 
 class CalendarScreen extends ConsumerWidget {
@@ -70,28 +71,36 @@ class CalendarScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8.0),
           Expanded(
-            child: ListView.builder(
-              itemCount: dayEvents.length,
-              itemBuilder: (context, index) {
-                final event = dayEvents[index];
-                return EventCard(
-                  evento: event,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => EventFormScreen(evento: event),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+            child: dayEvents.isEmpty
+                ? const EmptyStateWidget(
+                    icon: Icons.event_note,
+                    title: "No hay eventos",
+                    message: "Selecciona otro día o añade un evento",
+                  )
+                : ListView.builder(
+                    itemCount: dayEvents.length,
+                    itemBuilder: (context, index) {
+                      final event = dayEvents[index];
+                      return EventCard(
+                        evento: event,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  EventFormScreen(evento: event),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'calendar_fab',
+        tooltip: 'Añadir evento',
         onPressed: () {
           Navigator.push(
             context,
