@@ -114,7 +114,10 @@ class Tarea extends HiveObject {
       return [this];
     }
 
-    final occurrences = recurrence!.generateOccurrences(fecha);
+    // Limit recurrence to 2 years to improve performance
+    final maxEndDate = fecha.add(const Duration(days: 730));
+    final occurrences =
+        recurrence!.generateOccurrences(fecha, maxEndDate: maxEndDate);
     final instances = <Tarea>[];
 
     for (var i = 0; i < occurrences.length; i++) {

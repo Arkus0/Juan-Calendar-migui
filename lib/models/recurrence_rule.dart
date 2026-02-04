@@ -107,7 +107,8 @@ class RecurrenceRule {
   }
 
   /// Genera las próximas fechas de ocurrencia basadas en esta regla
-  List<DateTime> generateOccurrences(DateTime startDate, {int maxCount = 365}) {
+  List<DateTime> generateOccurrences(DateTime startDate,
+      {int maxCount = 365, DateTime? maxEndDate}) {
     if (type == RecurrenceType.none) return [startDate];
 
     final occurrences = <DateTime>[startDate];
@@ -154,6 +155,7 @@ class RecurrenceRule {
       }
 
       if (endDate != null && current.isAfter(endDate!)) break;
+      if (maxEndDate != null && current.isAfter(maxEndDate)) break;
       occurrences.add(current);
     }
 
