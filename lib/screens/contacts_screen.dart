@@ -4,6 +4,7 @@ import '../providers/data_providers.dart';
 import '../providers/settings_provider.dart';
 import '../services/whatsapp_service.dart';
 import '../widgets/contact_card.dart';
+import '../widgets/empty_state_widget.dart';
 import 'contact_form_screen.dart';
 
 class ContactsScreen extends ConsumerWidget {
@@ -27,14 +28,28 @@ class ContactsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: contacts.isEmpty
-          ? const Center(child: Text("No tienes contactos guardados."))
+          ? EmptyStateWidget(
+              icon: Icons.people_outline,
+              title: "No tienes contactos",
+              message:
+                  "Añade promotores, salas y técnicos para tenerlos a mano.",
+              actionLabel: "Crear contacto",
+              onAction: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const ContactFormScreen()),
+                );
+              },
+            )
           : ListView.builder(
               itemCount: contacts.length,
               itemBuilder: (context, index) {
                 final contact = contacts[index];
                 return ContactCard(
                   contacto: contact,
-                  onSendDossier: () => sendDossier(contact.nombre, contact.telefono),
+                  onSendDossier: () =>
+                      sendDossier(contact.nombre, contact.telefono),
                 );
               },
             ),
