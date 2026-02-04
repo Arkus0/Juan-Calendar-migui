@@ -147,7 +147,10 @@ class Evento extends HiveObject {
       return [this];
     }
 
-    final occurrences = recurrence!.generateOccurrences(inicio);
+    // Limit recurrence to 2 years to improve performance
+    final maxEndDate = inicio.add(const Duration(days: 730));
+    final occurrences =
+        recurrence!.generateOccurrences(inicio, maxEndDate: maxEndDate);
     final instances = <Evento>[];
 
     for (var i = 0; i < occurrences.length; i++) {
