@@ -258,6 +258,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.person_add),
+                    tooltip: 'Añadir nuevo contacto',
                     onPressed: () {
                       Navigator.push(context, MaterialPageRoute(builder: (_) => const ContactFormScreen()));
                     },
