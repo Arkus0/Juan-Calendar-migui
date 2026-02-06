@@ -5,6 +5,7 @@ import '../providers/app_providers.dart';
 import '../providers/data_providers.dart';
 import '../models/tarea.dart';
 import '../widgets/task_card.dart';
+import '../widgets/empty_state_widget.dart';
 import 'task_form_screen.dart';
 
 class AgendaScreen extends ConsumerWidget {
@@ -35,7 +36,12 @@ class AgendaScreen extends ConsumerWidget {
       if (viewMode == AgendaViewMode.day) {
         filteredTasks = tasks.where((t) => isSameDate(t.fecha, selectedDate)).toList();
         if (filteredTasks.isEmpty) {
-           return [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas para hoy")))];
+           return [
+             const EmptyStateWidget(
+               title: "No hay tareas para hoy",
+               icon: Icons.event_available,
+             )
+           ];
         }
         return filteredTasks.map((t) => TaskCard(
           tarea: t,
@@ -72,7 +78,14 @@ class AgendaScreen extends ConsumerWidget {
             onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
           )));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas esta semana")))] : widgets;
+        return widgets.isEmpty
+            ? [
+                const EmptyStateWidget(
+                  title: "No hay tareas esta semana",
+                  icon: Icons.date_range,
+                )
+              ]
+            : widgets;
 
       } else {
         // Month
@@ -100,7 +113,14 @@ class AgendaScreen extends ConsumerWidget {
             onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
           )));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas este mes")))] : widgets;
+        return widgets.isEmpty
+            ? [
+                const EmptyStateWidget(
+                  title: "No hay tareas este mes",
+                  icon: Icons.calendar_month,
+                )
+              ]
+            : widgets;
       }
     }
 
