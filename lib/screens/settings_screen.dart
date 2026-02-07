@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/data_providers.dart';
 import '../providers/settings_provider.dart';
 import '../services/preferences_service.dart';
 import '../services/notification_service.dart';
@@ -13,8 +14,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late TextEditingController _controller;
-  final PreferencesService _prefsService = PreferencesService();
-  final NotificationService _notificationService = NotificationService();
 
   bool _briefingEnabled = false;
   TimeOfDay _briefingTime = const TimeOfDay(hour: 9, minute: 0);
@@ -29,8 +28,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _loadBriefingSettings() async {
-    final enabled = await _prefsService.getDailyBriefingEnabled();
-    final time = await _prefsService.getDailyBriefingTime();
+    final prefsService = ref.read(preferencesServiceProvider);
+    final enabled = await prefsService.getDailyBriefingEnabled();
+    final time = await prefsService.getDailyBriefingTime();
     setState(() {
       _briefingEnabled = enabled;
       _briefingTime = time;
@@ -46,11 +46,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _toggleBriefing(bool value) async {
     setState(() => _briefingEnabled = value);
-    await _prefsService.setDailyBriefingEnabled(value);
+    final prefsService = ref.read(preferencesServiceProvider);
+    final notificationService = ref.read(notificationServiceProvider);
+
+    await prefsService.setDailyBriefingEnabled(value);
 
     if (value) {
       // Activar: programar notificación
-      await _notificationService.scheduleDailyBriefing(_briefingTime);
+      await notificationService.scheduleDailyBriefing(_briefingTime);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -62,7 +65,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       }
     } else {
       // Desactivar: cancelar notificación
-      await _notificationService.cancelDailyBriefing();
+      await notificationService.cancelDailyBriefing();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Briefing Matutino desactivado')),
@@ -85,11 +88,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (picked != null && picked != _briefingTime) {
       setState(() => _briefingTime = picked);
-      await _prefsService.saveDailyBriefingTime(picked);
+      final prefsService = ref.read(preferencesServiceProvider);
+      final notificationService = ref.read(notificationServiceProvider);
+
+      await prefsService.saveDailyBriefingTime(picked);
 
       // Si está activado, reprogramar
       if (_briefingEnabled) {
-        await _notificationService.scheduleDailyBriefing(picked);
+        await notificationService.scheduleDailyBriefing(picked);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -111,6 +117,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
+            tooltip: 'Guardar plantilla',
             onPressed: () {
               ref.read(dossierTemplateProvider.notifier).updateTemplate(_controller.text);
               ScaffoldMessenger.of(context).showSnackBar(
