@@ -123,19 +123,34 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
   Future<void> addEvento(Evento evento) async {
     await _hiveService.saveEvento(evento);
     await _notificationService.scheduleEventNotifications(evento);
-    state = _hiveService.getAllEventos();
+
+    // Optimización: Agregar instancias generadas al estado actual y ordenar
+    final newInstances = evento.generateRecurringInstances();
+    final newState = [...state, ...newInstances];
+    newState.sort((a, b) => a.inicio.compareTo(b.inicio));
+    state = newState;
   }
 
   Future<void> updateEvento(Evento evento) async {
     await _hiveService.saveEvento(evento);
     await _notificationService.scheduleEventNotifications(evento);
-    state = _hiveService.getAllEventos();
+
+    // Optimización: Eliminar instancias antiguas, agregar nuevas y ordenar
+    final newInstances = evento.generateRecurringInstances();
+    final newState = [
+      ...state.where((e) => e.id != evento.id && e.parentId != evento.id),
+      ...newInstances
+    ];
+    newState.sort((a, b) => a.inicio.compareTo(b.inicio));
+    state = newState;
   }
 
   Future<void> deleteEvento(String id) async {
     await _notificationService.cancelEventNotifications(id);
     await _hiveService.deleteEvento(id);
-    state = _hiveService.getAllEventos();
+
+    // Optimización: Eliminar instancias del estado actual
+    state = state.where((e) => e.id != id && e.parentId != id).toList();
   }
 
   void refresh() {
@@ -242,7 +257,12 @@ class TasksNotifier extends StateNotifier<List<Tarea>> {
   Future<void> addTarea(Tarea tarea) async {
     await _hiveService.saveTarea(tarea);
     await _notificationService.scheduleTaskNotifications(tarea);
-    state = _hiveService.getAllTareas();
+
+    // Optimización: Agregar instancias generadas al estado actual y ordenar
+    final newInstances = tarea.generateRecurringInstances();
+    final newState = [...state, ...newInstances];
+    newState.sort((a, b) => a.fecha.compareTo(b.fecha));
+    state = newState;
   }
 
   Future<void> toggleTarea(String id) async {
@@ -266,13 +286,23 @@ class TasksNotifier extends StateNotifier<List<Tarea>> {
   Future<void> updateTarea(Tarea tarea) async {
     await _hiveService.saveTarea(tarea);
     await _notificationService.scheduleTaskNotifications(tarea);
-    state = _hiveService.getAllTareas();
+
+    // Optimización: Eliminar instancias antiguas, agregar nuevas y ordenar
+    final newInstances = tarea.generateRecurringInstances();
+    final newState = [
+      ...state.where((t) => t.id != tarea.id && t.parentId != tarea.id),
+      ...newInstances
+    ];
+    newState.sort((a, b) => a.fecha.compareTo(b.fecha));
+    state = newState;
   }
 
   Future<void> deleteTarea(String id) async {
     await _notificationService.cancelTaskNotifications(id);
     await _hiveService.deleteTarea(id);
-    state = _hiveService.getAllTareas();
+
+    // Optimización: Eliminar instancias del estado actual
+    state = state.where((t) => t.id != id && t.parentId != id).toList();
   }
 
   void refresh() {
