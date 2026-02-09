@@ -4,6 +4,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../providers/app_providers.dart';
 import '../providers/data_providers.dart';
 import '../models/evento.dart';
+import '../widgets/empty_state_widget.dart';
 import '../widgets/event_card.dart';
 import 'event_form_screen.dart';
 
@@ -70,23 +71,30 @@ class CalendarScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8.0),
           Expanded(
-            child: ListView.builder(
-              itemCount: dayEvents.length,
-              itemBuilder: (context, index) {
-                final event = dayEvents[index];
-                return EventCard(
-                  evento: event,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => EventFormScreen(evento: event),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+            child: dayEvents.isEmpty
+                ? const EmptyStateWidget(
+                    icon: Icons.event_busy,
+                    title: "No hay eventos",
+                    message: "Selecciona otro día o añade un nuevo evento.",
+                  )
+                : ListView.builder(
+                    itemCount: dayEvents.length,
+                    itemBuilder: (context, index) {
+                      final event = dayEvents[index];
+                      return EventCard(
+                        evento: event,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  EventFormScreen(evento: event),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
           ),
         ],
       ),

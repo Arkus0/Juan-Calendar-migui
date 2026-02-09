@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_providers.dart';
 import '../providers/data_providers.dart';
 import '../models/tarea.dart';
+import '../widgets/empty_state_widget.dart';
 import '../widgets/task_card.dart';
 import 'task_form_screen.dart';
 
@@ -35,7 +36,13 @@ class AgendaScreen extends ConsumerWidget {
       if (viewMode == AgendaViewMode.day) {
         filteredTasks = tasks.where((t) => isSameDate(t.fecha, selectedDate)).toList();
         if (filteredTasks.isEmpty) {
-           return [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas para hoy")))];
+          return [
+            const EmptyStateWidget(
+              icon: Icons.today,
+              title: "No hay tareas para hoy",
+              message: "¡Todo al día! Aprovecha para descansar o adelantar trabajo.",
+            )
+          ];
         }
         return filteredTasks.map((t) => TaskCard(
           tarea: t,
@@ -72,7 +79,15 @@ class AgendaScreen extends ConsumerWidget {
             onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
           )));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas esta semana")))] : widgets;
+        return widgets.isEmpty
+            ? [
+                const EmptyStateWidget(
+                  icon: Icons.date_range,
+                  title: "No hay tareas esta semana",
+                  message: "Parece que tienes la semana libre.",
+                )
+              ]
+            : widgets;
 
       } else {
         // Month
@@ -100,7 +115,15 @@ class AgendaScreen extends ConsumerWidget {
             onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
           )));
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas este mes")))] : widgets;
+        return widgets.isEmpty
+            ? [
+                const EmptyStateWidget(
+                  icon: Icons.calendar_month,
+                  title: "No hay tareas este mes",
+                  message: "Tu agenda está despejada.",
+                )
+              ]
+            : widgets;
       }
     }
 
