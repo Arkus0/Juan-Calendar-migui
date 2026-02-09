@@ -9,6 +9,7 @@ import 'package:musician_organizer/screens/calendar_screen.dart';
 import 'package:musician_organizer/services/preferences_service.dart';
 import 'package:musician_organizer/services/hive_service.dart';
 import 'package:musician_organizer/services/notification_service.dart';
+import 'package:musician_organizer/widgets/empty_state_widget.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 final fixedDate = DateTime(2024, 6, 15);
@@ -101,5 +102,32 @@ void main() {
     // Cleanup
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
+  testWidgets('CalendarScreen shows empty state when no events', (WidgetTester tester) async {
+    final mockPrefs = MockPreferencesService();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          preferencesServiceProvider.overrideWithValue(mockPrefs),
+          selectedDateProvider.overrideWith((ref) {
+            final notifier = SelectedDateNotifier(mockPrefs);
+            notifier.state = fixedDate;
+            return notifier;
+          }),
+          eventsProvider.overrideWith((ref) => TestEventsNotifier([])), // Empty events
+        ],
+        child: const MaterialApp(
+          home: CalendarScreen(),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EmptyStateWidget), findsOneWidget);
+    expect(find.text('No hay eventos'), findsOneWidget);
+    expect(find.byIcon(Icons.event_busy), findsOneWidget);
   });
 }
