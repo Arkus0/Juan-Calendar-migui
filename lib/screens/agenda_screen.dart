@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../providers/app_providers.dart';
 import '../providers/data_providers.dart';
-import '../models/tarea.dart';
 import '../widgets/task_card.dart';
 import 'task_form_screen.dart';
+import 'agenda_logic.dart';
 
 class AgendaScreen extends ConsumerWidget {
   const AgendaScreen({super.key});
@@ -16,91 +16,20 @@ class AgendaScreen extends ConsumerWidget {
     final tasks = ref.watch(tasksProvider);
     final viewMode = ref.watch(agendaViewProvider);
 
-    // Helpers
-    DateTime getStartOfWeek(DateTime date) {
-      return date.subtract(Duration(days: date.weekday - 1));
-    }
+    final items = computeAgendaItems(
+      tasks: tasks,
+      selectedDate: selectedDate,
+      viewMode: viewMode,
+    );
 
-    DateTime getEndOfWeek(DateTime date) {
-      return date.add(Duration(days: DateTime.sunday - date.weekday));
-    }
-
-    bool isSameDate(DateTime d1, DateTime d2) {
-      return d1.year == d2.year && d1.month == d2.month && d1.day == d2.day;
-    }
-
-    List<Widget> buildTaskList() {
-      List<Tarea> filteredTasks = [];
-
-      if (viewMode == AgendaViewMode.day) {
-        filteredTasks = tasks.where((t) => isSameDate(t.fecha, selectedDate)).toList();
-        if (filteredTasks.isEmpty) {
-           return [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas para hoy")))];
-        }
-        return filteredTasks.map((t) => TaskCard(
-          tarea: t,
-          onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-        )).toList();
-
-      } else if (viewMode == AgendaViewMode.week) {
-        final start = getStartOfWeek(selectedDate);
-        final end = getEndOfWeek(selectedDate);
-
-        // Filter
-        filteredTasks = tasks.where((t) =>
-          !t.fecha.isBefore(start.subtract(const Duration(seconds: 1))) &&
-          !t.fecha.isAfter(end.add(const Duration(seconds: 1)))
-        ).toList();
-
-        // Group by day
-        filteredTasks.sort((a, b) => a.fecha.compareTo(b.fecha));
-
-        Map<String, List<Tarea>> grouped = {};
-        for (var t in filteredTasks) {
-          final dateStr = DateFormat('EEEE, d MMM', 'es').format(t.fecha); // Need 'es' locale, but assuming default/system
-          grouped.putIfAbsent(dateStr, () => []).add(t);
-        }
-
-        List<Widget> widgets = [];
-        grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
-        });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas esta semana")))] : widgets;
-
-      } else {
-        // Month
-        // Filter
-        filteredTasks = tasks.where((t) => t.fecha.year == selectedDate.year && t.fecha.month == selectedDate.month).toList();
-
-        // Group by week
-        filteredTasks.sort((a, b) => a.fecha.compareTo(b.fecha));
-
-        Map<String, List<Tarea>> grouped = {};
-        for (var t in filteredTasks) {
-          final weekStart = getStartOfWeek(t.fecha);
-          final weekStr = "Semana del ${DateFormat('d MMM').format(weekStart)}";
-          grouped.putIfAbsent(weekStr, () => []).add(t);
-        }
-
-        List<Widget> widgets = [];
-        grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
-        });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas este mes")))] : widgets;
+    String getEmptyMessage() {
+      switch (viewMode) {
+        case AgendaViewMode.day:
+          return "No hay tareas para hoy";
+        case AgendaViewMode.week:
+          return "No hay tareas esta semana";
+        case AgendaViewMode.month:
+          return "No hay tareas este mes";
       }
     }
 
@@ -126,9 +55,37 @@ class AgendaScreen extends ConsumerWidget {
              child: Text("Fecha seleccionada: ${DateFormat('d/MM/yyyy').format(selectedDate)}", style: const TextStyle(color: Colors.grey)),
           ),
           Expanded(
-            child: ListView(
-              children: buildTaskList(),
-            ),
+            child: items.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(getEmptyMessage()),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      if (item is AgendaHeader) {
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            item.title,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: item.isMonthView ? Colors.blue : null,
+                            ),
+                          ),
+                        );
+                      } else if (item is AgendaTask) {
+                        return TaskCard(
+                          tarea: item.tarea,
+                          onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(item.tarea.id),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
           ),
         ],
       ),
