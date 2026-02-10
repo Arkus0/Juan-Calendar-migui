@@ -302,9 +302,10 @@ class ContactsNotifier extends StateNotifier<List<Contacto>> {
   // Constructor con inyección de dependencias
   ContactsNotifier({
     required HiveService hiveService,
+    bool loadOnInit = true,
   })  : _hiveService = hiveService,
         super([]) {
-    _loadData();
+    if (loadOnInit) _loadData();
   }
 
   Future<void> _loadData() async {

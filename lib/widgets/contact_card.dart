@@ -4,11 +4,13 @@ import '../models/contacto.dart';
 class ContactCard extends StatelessWidget {
   final Contacto contacto;
   final VoidCallback onSendDossier;
+  final VoidCallback? onTap;
 
   const ContactCard({
     super.key,
     required this.contacto,
     required this.onSendDossier,
+    this.onTap,
   });
 
   @override
@@ -17,6 +19,7 @@ class ContactCard extends StatelessWidget {
       elevation: 2,
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       child: ListTile(
+        onTap: onTap,
         leading: const CircleAvatar(
           child: Icon(Icons.person),
         ),

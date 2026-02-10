@@ -35,11 +35,20 @@ class ContactsScreen extends ConsumerWidget {
                 return ContactCard(
                   contacto: contact,
                   onSendDossier: () => sendDossier(contact.nombre, contact.telefono),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ContactFormScreen(contacto: contact),
+                      ),
+                    );
+                  },
                 );
               },
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'contacts_fab',
+        tooltip: 'Añadir contacto',
         onPressed: () {
           Navigator.push(
             context,
