@@ -132,7 +132,17 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           children: [
             TextFormField(
               controller: _descController,
-              decoration: const InputDecoration(labelText: 'Descripción'),
+              decoration: const InputDecoration(
+                label: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'Descripción'),
+                      TextSpan(
+                          text: ' *', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                ),
+              ),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
             const SizedBox(height: 16),
