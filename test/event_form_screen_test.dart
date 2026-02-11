@@ -54,4 +54,38 @@ void main() {
     await tester.tap(find.text('Eliminar'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('Required fields show red asterisk', (WidgetTester tester) async {
+    final event = Evento(
+      id: 'test-id',
+      titulo: 'Test Event',
+      tipo: 'bolo',
+      inicio: DateTime.now(),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: EventFormScreen(evento: event),
+        ),
+      ),
+    );
+
+    // Verify required fields have red asterisks
+    final redAsteriskFinder = find.byWidgetPredicate((widget) {
+      if (widget is Text && widget.textSpan is TextSpan) {
+        final span = widget.textSpan as TextSpan;
+        if (span.children != null) {
+          return span.children!.any((child) =>
+              child is TextSpan &&
+              child.text == ' *' &&
+              child.style?.color == Colors.red);
+        }
+      }
+      return false;
+    });
+
+    // Should find 1 widget: Título label
+    expect(redAsteriskFinder, findsOneWidget);
+  });
 }

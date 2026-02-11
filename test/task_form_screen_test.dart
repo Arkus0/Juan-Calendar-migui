@@ -76,4 +76,37 @@ void main() {
     // Verify screen is closed (TaskFormScreen should not be in the tree)
     expect(find.byType(TaskFormScreen), findsNothing);
   });
+
+  testWidgets('Required fields show red asterisk', (WidgetTester tester) async {
+    final tarea = Tarea(
+      id: 'test-id',
+      descripcion: 'Test Task',
+      fecha: DateTime.now(),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: TaskFormScreen(tarea: tarea),
+        ),
+      ),
+    );
+
+    // Verify required fields have red asterisks
+    final redAsteriskFinder = find.byWidgetPredicate((widget) {
+      if (widget is Text && widget.textSpan is TextSpan) {
+        final span = widget.textSpan as TextSpan;
+        if (span.children != null) {
+          return span.children!.any((child) =>
+              child is TextSpan &&
+              child.text == ' *' &&
+              child.style?.color == Colors.red);
+        }
+      }
+      return false;
+    });
+
+    // Should find 1 widget: Descripción label
+    expect(redAsteriskFinder, findsOneWidget);
+  });
 }
