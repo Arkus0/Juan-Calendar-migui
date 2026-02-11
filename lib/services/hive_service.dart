@@ -16,6 +16,10 @@ class HiveService {
 
   bool _initialized = false;
 
+  // Cache para instancias recurrentes expandidas para evitar regenerarlas innecesariamente
+  final Map<String, List<Evento>> _eventRecurrenceCache = {};
+  final Map<String, List<Tarea>> _taskRecurrenceCache = {};
+
   /// Inicializa Hive y registra adapters
   Future<void> initialize() async {
     if (_initialized) return;
@@ -68,6 +72,8 @@ class HiveService {
 
   /// Guarda o actualiza un evento
   Future<void> saveEvento(Evento evento) async {
+    // Invalidar caché para este evento
+    _eventRecurrenceCache.remove(evento.id);
     await eventosBoxInstance.put(evento.id, evento);
   }
 
@@ -79,8 +85,11 @@ class HiveService {
     for (var evento in eventos) {
       // Solo procesar eventos padre (no instancias)
       if (!evento.isRecurringInstance) {
-        final instances = evento.generateRecurringInstances();
-        allInstances.addAll(instances);
+        // Verificar si está en caché
+        if (!_eventRecurrenceCache.containsKey(evento.id)) {
+          _eventRecurrenceCache[evento.id] = evento.generateRecurringInstances();
+        }
+        allInstances.addAll(_eventRecurrenceCache[evento.id]!);
       }
     }
 
@@ -94,6 +103,8 @@ class HiveService {
 
   /// Elimina un evento
   Future<void> deleteEvento(String id) async {
+    // Invalidar caché
+    _eventRecurrenceCache.remove(id);
     await eventosBoxInstance.delete(id);
   }
 
@@ -111,6 +122,8 @@ class HiveService {
 
   /// Guarda o actualiza una tarea
   Future<void> saveTarea(Tarea tarea) async {
+    // Invalidar caché
+    _taskRecurrenceCache.remove(tarea.id);
     await tareasBoxInstance.put(tarea.id, tarea);
   }
 
@@ -122,8 +135,11 @@ class HiveService {
     for (var tarea in tareas) {
       // Solo procesar tareas padre (no instancias)
       if (!tarea.isRecurringInstance) {
-        final instances = tarea.generateRecurringInstances();
-        allInstances.addAll(instances);
+        // Verificar si está en caché
+        if (!_taskRecurrenceCache.containsKey(tarea.id)) {
+          _taskRecurrenceCache[tarea.id] = tarea.generateRecurringInstances();
+        }
+        allInstances.addAll(_taskRecurrenceCache[tarea.id]!);
       }
     }
 
@@ -137,6 +153,8 @@ class HiveService {
 
   /// Elimina una tarea
   Future<void> deleteTarea(String id) async {
+    // Invalidar caché
+    _taskRecurrenceCache.remove(id);
     await tareasBoxInstance.delete(id);
   }
 
@@ -195,6 +213,8 @@ class HiveService {
 
   /// Limpia todas las cajas (útil para reset)
   Future<void> clearAll() async {
+    _eventRecurrenceCache.clear();
+    _taskRecurrenceCache.clear();
     await eventosBoxInstance.clear();
     await tareasBoxInstance.clear();
     await contactosBoxInstance.clear();
