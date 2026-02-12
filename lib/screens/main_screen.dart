@@ -171,6 +171,7 @@ class _MainScreenState extends State<MainScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.settings),
+            tooltip: 'Configuración',
             onPressed: () {
               Navigator.push(
                 context,
