@@ -68,6 +68,7 @@ class EventCard extends StatelessWidget {
                   Icons.repeat,
                   size: 16,
                   color: color.withAlpha((0.7 * 255).round()),
+                  semanticLabel: 'Evento recurrente',
                 ),
               ),
             // 🔥 NUEVO: Indicador de notas
@@ -78,6 +79,7 @@ class EventCard extends StatelessWidget {
                   Icons.note,
                   size: 16,
                   color: Colors.amber[700],
+                  semanticLabel: 'Tiene notas',
                 ),
               ),
           ],
@@ -95,6 +97,7 @@ class EventCard extends StatelessWidget {
                     Icons.location_on,
                     size: 14,
                     color: Theme.of(context).textTheme.bodySmall?.color,
+                    semanticLabel: 'Ubicación',
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -117,6 +120,7 @@ class EventCard extends StatelessWidget {
                       Icons.chat_bubble_outline,
                       size: 14,
                       color: Colors.amber[700],
+                      semanticLabel: 'Notas',
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -144,6 +148,7 @@ class EventCard extends StatelessWidget {
                       Icons.repeat,
                       size: 14,
                       color: color.withAlpha((0.7 * 255).round()),
+                      semanticLabel: 'Repetición',
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -182,6 +187,7 @@ class EventCard extends StatelessWidget {
                       Icons.notifications_active,
                       size: 12,
                       color: Theme.of(context).colorScheme.primary,
+                      semanticLabel: 'Recordatorios',
                     ),
                     const SizedBox(width: 2),
                     Text(
