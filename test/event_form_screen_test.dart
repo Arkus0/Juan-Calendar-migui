@@ -54,4 +54,31 @@ void main() {
     await tester.tap(find.text('Eliminar'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('Event form shows required asterisk for Title', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: EventFormScreen(),
+        ),
+      ),
+    );
+
+    // Verify Title label has red asterisk
+    expect(find.byWidgetPredicate((widget) {
+      if (widget is Text && widget.textSpan is TextSpan) {
+        final span = widget.textSpan as TextSpan;
+        if (span.children != null && span.children!.length >= 2) {
+           final first = span.children![0];
+           final second = span.children![1];
+           if (first is TextSpan && second is TextSpan) {
+             return first.text == 'Título' &&
+                    second.text == ' *' &&
+                    second.style?.color == Colors.red;
+           }
+        }
+      }
+      return false;
+    }), findsOneWidget);
+  });
 }
