@@ -83,13 +83,37 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Nombre'),
+              decoration: InputDecoration(
+                label: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: 'Nombre'),
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _phoneController,
-              decoration: const InputDecoration(labelText: 'Teléfono'),
+              decoration: InputDecoration(
+                label: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: 'Teléfono'),
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               keyboardType: TextInputType.phone,
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
