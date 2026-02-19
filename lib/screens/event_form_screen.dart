@@ -192,9 +192,19 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
           children: [
             TextFormField(
               controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'Título',
-                prefixIcon: Icon(Icons.title),
+              decoration: InputDecoration(
+                label: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: 'Título'),
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      ),
+                    ],
+                  ),
+                ),
+                prefixIcon: const Icon(Icons.title),
               ),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
