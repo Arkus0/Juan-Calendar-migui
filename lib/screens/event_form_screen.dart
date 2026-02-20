@@ -6,6 +6,7 @@ import '../models/evento.dart';
 import '../providers/data_providers.dart';
 import '../providers/settings_provider.dart';
 import '../services/whatsapp_service.dart';
+import '../widgets/required_label.dart';
 import 'contact_form_screen.dart';
 
 class EventFormScreen extends ConsumerStatefulWidget {
@@ -193,7 +194,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             TextFormField(
               controller: _titleController,
               decoration: const InputDecoration(
-                labelText: 'Título',
+                label: RequiredLabel('Título'),
                 prefixIcon: Icon(Icons.title),
               ),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
