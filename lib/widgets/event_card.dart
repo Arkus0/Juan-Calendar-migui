@@ -68,6 +68,7 @@ class EventCard extends StatelessWidget {
                   Icons.repeat,
                   size: 16,
                   color: color.withAlpha((0.7 * 255).round()),
+                  semanticLabel: 'Evento recurrente',
                 ),
               ),
             // 🔥 NUEVO: Indicador de notas
@@ -78,6 +79,7 @@ class EventCard extends StatelessWidget {
                   Icons.note,
                   size: 16,
                   color: Colors.amber[700],
+                  semanticLabel: 'Tiene notas',
                 ),
               ),
           ],
