@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../models/contacto.dart';
 import '../providers/data_providers.dart';
 import '../services/device_contact_service.dart';
+import '../widgets/required_label.dart';
 
 class ContactFormScreen extends ConsumerStatefulWidget {
   final Contacto? contacto;
@@ -83,13 +84,13 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Nombre'),
+              decoration: const InputDecoration(label: RequiredLabel('Nombre')),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _phoneController,
-              decoration: const InputDecoration(labelText: 'Teléfono'),
+              decoration: const InputDecoration(label: RequiredLabel('Teléfono')),
               keyboardType: TextInputType.phone,
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
