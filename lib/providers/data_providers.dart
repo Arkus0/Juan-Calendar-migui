@@ -167,10 +167,11 @@ class TasksNotifier extends StateNotifier<List<Tarea>> {
   TasksNotifier({
     required HiveService hiveService,
     required NotificationService notificationService,
+    bool loadOnInit = true,
   })  : _hiveService = hiveService,
         _notificationService = notificationService,
         super([]) {
-    _loadData();
+    if (loadOnInit) _loadData();
   }
 
   Future<void> _loadData() async {
@@ -302,9 +303,10 @@ class ContactsNotifier extends StateNotifier<List<Contacto>> {
   // Constructor con inyección de dependencias
   ContactsNotifier({
     required HiveService hiveService,
+    bool loadOnInit = true,
   })  : _hiveService = hiveService,
         super([]) {
-    _loadData();
+    if (loadOnInit) _loadData();
   }
 
   Future<void> _loadData() async {
