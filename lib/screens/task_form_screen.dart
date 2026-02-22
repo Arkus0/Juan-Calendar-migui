@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../models/tarea.dart';
 import '../providers/data_providers.dart';
 import '../providers/app_providers.dart';
+import '../widgets/required_label.dart';
 
 class TaskFormScreen extends ConsumerStatefulWidget {
   final Tarea? tarea;
@@ -132,7 +133,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           children: [
             TextFormField(
               controller: _descController,
-              decoration: const InputDecoration(labelText: 'Descripción'),
+              decoration: const InputDecoration(label: RequiredLabel('Descripción')),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
             const SizedBox(height: 16),
