@@ -23,8 +23,10 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.contacto?.nombre ?? '');
-    _phoneController = TextEditingController(text: widget.contacto?.telefono ?? '');
+    _nameController =
+        TextEditingController(text: widget.contacto?.nombre ?? '');
+    _phoneController =
+        TextEditingController(text: widget.contacto?.telefono ?? '');
   }
 
   @override
@@ -43,9 +45,11 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
             firstName: _nameController.text,
             phone: _phoneController.text,
           );
-          messenger.showSnackBar(const SnackBar(content: Text('Guardado en el dispositivo')));
+          messenger.showSnackBar(
+              const SnackBar(content: Text('Guardado en el dispositivo')));
         } catch (e) {
-          messenger.showSnackBar(SnackBar(content: Text('Error al guardar en dispositivo: $e')));
+          messenger.showSnackBar(
+              SnackBar(content: Text('Error al guardar en dispositivo: $e')));
           // Continue saving in app
         }
       }
@@ -71,9 +75,10 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.contacto == null ? 'Nuevo Contacto' : 'Editar Contacto'),
+        title: Text(
+            widget.contacto == null ? 'Nuevo Contacto' : 'Editar Contacto'),
         actions: [
-           IconButton(icon: const Icon(Icons.check), onPressed: _save),
+          IconButton(icon: const Icon(Icons.check), onPressed: _save),
         ],
       ),
       body: Form(

@@ -11,7 +11,8 @@ void main() {
     await HiveService().initialize();
   });
 
-  testWidgets('Delete button shows confirmation dialog and has tooltip', (WidgetTester tester) async {
+  testWidgets('Delete button shows confirmation dialog and has tooltip',
+      (WidgetTester tester) async {
     final tarea = Tarea(
       id: 'test-id',
       descripcion: 'Test Task',
@@ -32,15 +33,19 @@ void main() {
 
     // Verify tooltip
     final tooltipFinder = find.byTooltip('Eliminar tarea');
-    expect(tooltipFinder, findsOneWidget, reason: 'Delete button should have a tooltip');
+    expect(tooltipFinder, findsOneWidget,
+        reason: 'Delete button should have a tooltip');
 
     // Tap delete button
     await tester.tap(deleteButtonFinder);
     await tester.pumpAndSettle();
 
     // Verify dialog appears
-    expect(find.text('Eliminar tarea'), findsOneWidget, reason: 'Confirmation dialog title should be visible');
-    expect(find.text('¿Estás seguro de que quieres eliminar esta tarea?'), findsOneWidget, reason: 'Confirmation dialog content should be visible');
+    expect(find.text('Eliminar tarea'), findsOneWidget,
+        reason: 'Confirmation dialog title should be visible');
+    expect(find.text('¿Estás seguro de que quieres eliminar esta tarea?'),
+        findsOneWidget,
+        reason: 'Confirmation dialog content should be visible');
 
     // Tap Cancel
     await tester.tap(find.text('Cancelar'));
@@ -50,7 +55,8 @@ void main() {
     expect(find.text('Eliminar tarea'), findsNothing);
   });
 
-  testWidgets('Delete button confirms deletion and closes screen', (WidgetTester tester) async {
+  testWidgets('Delete button confirms deletion and closes screen',
+      (WidgetTester tester) async {
     final tarea = Tarea(
       id: 'test-id-2',
       descripcion: 'Test Task 2',

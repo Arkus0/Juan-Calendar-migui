@@ -112,7 +112,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           IconButton(
             icon: const Icon(Icons.save),
             onPressed: () {
-              ref.read(dossierTemplateProvider.notifier).updateTemplate(_controller.text);
+              ref
+                  .read(dossierTemplateProvider.notifier)
+                  .updateTemplate(_controller.text);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Plantilla guardada')),
               );
