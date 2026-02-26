@@ -46,6 +46,7 @@ class ContactsScreen extends ConsumerWidget {
             MaterialPageRoute(builder: (context) => const ContactFormScreen()),
           );
         },
+        tooltip: 'Añadir contacto',
         child: const Icon(Icons.person_add),
       ),
     );
