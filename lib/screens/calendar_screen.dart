@@ -100,6 +100,7 @@ class CalendarScreen extends ConsumerWidget {
             ),
           );
         },
+        tooltip: 'Añadir evento',
         child: const Icon(Icons.add),
       ),
     );

@@ -142,6 +142,7 @@ class AgendaScreen extends ConsumerWidget {
             ),
           );
         },
+        tooltip: 'Añadir tarea',
         child: const Icon(Icons.add_task),
       ),
     );
