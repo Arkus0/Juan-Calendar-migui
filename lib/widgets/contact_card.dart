@@ -4,11 +4,13 @@ import '../models/contacto.dart';
 class ContactCard extends StatelessWidget {
   final Contacto contacto;
   final VoidCallback onSendDossier;
+  final VoidCallback? onTap;
 
   const ContactCard({
     super.key,
     required this.contacto,
     required this.onSendDossier,
+    this.onTap,
   });
 
   @override
@@ -22,6 +24,7 @@ class ContactCard extends StatelessWidget {
         ),
         title: Text(contacto.nombre),
         subtitle: Text(contacto.telefono),
+        onTap: onTap,
         trailing: IconButton(
           icon: const Icon(Icons.send_to_mobile, color: Colors.green),
           tooltip: 'Enviar Dossier',
