@@ -35,6 +35,14 @@ class ContactsScreen extends ConsumerWidget {
                 return ContactCard(
                   contacto: contact,
                   onSendDossier: () => sendDossier(contact.nombre, contact.telefono),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ContactFormScreen(contacto: contact),
+                      ),
+                    );
+                  },
                 );
               },
             ),
