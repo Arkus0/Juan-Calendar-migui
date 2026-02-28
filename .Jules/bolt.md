@@ -1,0 +1,3 @@
+## 2024-05-24 - [Flutter Agenda View Performance]
+**Learning:** Putting expensive grouping, sorting, and map/list generation logic directly inside a widget's `build` loop (e.g., `AgendaScreen`) is a massive bottleneck. Every frame rebuild (animations, simple state toggles, navigation) forces the entire array to be re-evaluated.
+**Action:** Always extract derived/computed UI state into a separate Riverpod `Provider` (e.g., `agendaItemsProvider`) so that data transformations are cached, and `ref.watch` only triggers UI rebuilds when the underlying `tasksProvider` or `selectedDateProvider` actually change. Combine this with `ListView.builder` for O(1) viewport virtualization.
