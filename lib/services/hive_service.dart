@@ -210,13 +210,16 @@ class HiveService {
   Map<String, List<dynamic>> searchAll(String query) {
     final lowercaseQuery = query.toLowerCase();
 
-    final eventos = getAllEventos().where((evento) {
+    // ⚡ Bolt: Use values directly from box instead of expanding all recurring instances.
+    // Querying parent definitions avoids O(N*M) performance bottlenecks during search,
+    // significantly speeding up global searches, especially with many recurrences.
+    final eventos = eventosBoxInstance.values.where((evento) {
       return evento.titulo.toLowerCase().contains(lowercaseQuery) ||
           (evento.lugar?.toLowerCase().contains(lowercaseQuery) ?? false) ||
           (evento.notas?.toLowerCase().contains(lowercaseQuery) ?? false);
     }).toList();
 
-    final tareas = getAllTareas().where((tarea) {
+    final tareas = tareasBoxInstance.values.where((tarea) {
       return tarea.descripcion.toLowerCase().contains(lowercaseQuery) ||
           (tarea.categoria?.toLowerCase().contains(lowercaseQuery) ?? false);
     }).toList();
