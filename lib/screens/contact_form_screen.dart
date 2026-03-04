@@ -73,7 +73,45 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
       appBar: AppBar(
         title: Text(widget.contacto == null ? 'Nuevo Contacto' : 'Editar Contacto'),
         actions: [
-           IconButton(icon: const Icon(Icons.check), onPressed: _save),
+          if (widget.contacto != null)
+            IconButton(
+              icon: const Icon(Icons.delete),
+              tooltip: 'Eliminar contacto',
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Eliminar contacto'),
+                    content: const Text(
+                        '¿Estás seguro de que quieres eliminar este contacto?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          ref
+                              .read(contactsProvider.notifier)
+                              .deleteContacto(widget.contacto!.id);
+                          Navigator.pop(dialogContext); // Close dialog
+                          Navigator.pop(context); // Close screen
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.red,
+                        ),
+                        child: const Text('Eliminar'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+           IconButton(
+             icon: const Icon(Icons.check),
+             tooltip: 'Guardar contacto',
+             onPressed: _save,
+           ),
         ],
       ),
       body: Form(
