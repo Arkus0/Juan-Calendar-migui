@@ -7,18 +7,42 @@ import '../models/evento.dart';
 import '../widgets/event_card.dart';
 import 'event_form_screen.dart';
 
+// Provider to pre-group events by day for O(1) lookups in TableCalendar.
+// Resolves an O(N*M) performance bottleneck where eventLoader iterates
+// the entire events list for every visible day during rendering.
+final eventsByDayProvider = Provider<Map<DateTime, List<Evento>>>((ref) {
+  final events = ref.watch(eventsProvider);
+  final map = <DateTime, List<Evento>>{};
+
+  for (final event in events) {
+    // Normalize date to midnight UTC to ensure stable map keys
+    final normalizedDay = DateTime.utc(
+      event.inicio.year,
+      event.inicio.month,
+      event.inicio.day,
+    );
+
+    if (map.containsKey(normalizedDay)) {
+      map[normalizedDay]!.add(event);
+    } else {
+      map[normalizedDay] = [event];
+    }
+  }
+
+  return map;
+});
+
 class CalendarScreen extends ConsumerWidget {
   const CalendarScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(selectedDateProvider);
-    final events = ref.watch(eventsProvider);
+    final eventsByDay = ref.watch(eventsByDayProvider);
 
     List<Evento> getEventsForDay(DateTime day) {
-      return events.where((event) {
-        return isSameDay(event.inicio, day);
-      }).toList();
+      final normalizedDay = DateTime.utc(day.year, day.month, day.day);
+      return eventsByDay[normalizedDay] ?? [];
     }
 
     final dayEvents = getEventsForDay(selectedDate);
