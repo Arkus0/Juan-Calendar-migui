@@ -13,12 +13,11 @@ class CalendarScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(selectedDateProvider);
-    final events = ref.watch(eventsProvider);
+    final eventsByDay = ref.watch(eventsByDayProvider);
 
     List<Evento> getEventsForDay(DateTime day) {
-      return events.where((event) {
-        return isSameDay(event.inicio, day);
-      }).toList();
+      final normalizedDay = DateTime.utc(day.year, day.month, day.day);
+      return eventsByDay[normalizedDay] ?? [];
     }
 
     final dayEvents = getEventsForDay(selectedDate);
