@@ -144,6 +144,25 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
 }
 
 /// 🔥 REFACTORIZADO: Provider con inyección de dependencias
+
+/// 🔥 BOLT OPTIMIZATION: Cache events by day for O(1) lookups in TableCalendar
+/// Expected Impact: Avoids O(N*M) performance bottlenecks where N=events, M=rendered days
+final eventsByDayProvider = Provider<Map<DateTime, List<Evento>>>((ref) {
+  final events = ref.watch(eventsProvider);
+  final map = <DateTime, List<Evento>>{};
+
+  for (final event in events) {
+    // Normalize to midnight UTC to ensure stable map keys matching TableCalendar's internal representation
+    final date = DateTime.utc(event.inicio.year, event.inicio.month, event.inicio.day);
+    if (map[date] == null) {
+      map[date] = [];
+    }
+    map[date]!.add(event);
+  }
+
+  return map;
+});
+
 final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref) {
   // Obtener servicios del contenedor de Riverpod
   final hiveService = ref.watch(hiveServiceProvider);
