@@ -1,0 +1,4 @@
+## 2024-08-08 - TableCalendar O(N*M) optimization
+**Learning:** `TableCalendar` calls `eventLoader` for every single visible day on the calendar (up to 42 times per month view render). Inside `CalendarScreen`, filtering the entire `events` list using `.where()` inside `eventLoader` resulted in an O(N*M) bottleneck where N = total events and M = visible days.
+Crucially, when implementing an O(1) map-based lookup, it's vital to normalize the `day` variable passed to the lookup, because `TableCalendar` may not perfectly align timezones depending on how the initial `selectedDate` was constructed.
+**Action:** Always pre-group events by day in a separate Provider (`eventsByDayProvider`) mapped to `DateTime.utc(y, m, d)`. Inside the widget, normalize the incoming day (`DateTime.utc(day.year, day.month, day.day)`) before performing the map lookup.

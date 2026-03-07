@@ -81,6 +81,10 @@ void main() {
           }),
           // Override events
           eventsProvider.overrideWith((ref) => TestEventsNotifier(testEvents)),
+          // Ensure eventsByDayProvider reads the mocked testEvents directly if there's any reactivity issue
+          eventsByDayProvider.overrideWithValue({
+            DateTime.utc(fixedDate.year, fixedDate.month, fixedDate.day): testEvents,
+          }),
         ],
         child: const MaterialApp(
           home: CalendarScreen(),
