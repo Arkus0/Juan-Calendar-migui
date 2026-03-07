@@ -156,6 +156,24 @@ final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref)
   );
 });
 
+/// ⚡ OPTIMIZATION: Pre-group events by day for O(1) lookups in TableCalendar.
+/// Keys are normalized to midnight UTC to match TableCalendar's internal day representation.
+/// This prevents O(N*M) performance bottlenecks where N is events and M is visible calendar days.
+final eventsByDayProvider = Provider<Map<DateTime, List<Evento>>>((ref) {
+  final events = ref.watch(eventsProvider);
+  final eventsByDay = <DateTime, List<Evento>>{};
+
+  for (final event in events) {
+    final day = DateTime.utc(event.inicio.year, event.inicio.month, event.inicio.day);
+    if (eventsByDay[day] == null) {
+      eventsByDay[day] = [];
+    }
+    eventsByDay[day]!.add(event);
+  }
+
+  return eventsByDay;
+});
+
 // --- Tareas ---
 
 /// 🔥 REFACTORIZADO: Ahora usa inyección de dependencias
