@@ -210,18 +210,34 @@ class HiveService {
   Map<String, List<dynamic>> searchAll(String query) {
     final lowercaseQuery = query.toLowerCase();
 
-    final eventos = getAllEventos().where((evento) {
-      return evento.titulo.toLowerCase().contains(lowercaseQuery) ||
+    // ⚡ Bolt Optimization: Filter parents BEFORE expanding recurring instances
+    // This avoids O(N*M) expansion and massive memory allocation during search.
+    final eventos = <dynamic>[];
+    for (final evento in eventosBoxInstance.values) {
+      if (evento.isRecurringInstance) continue;
+
+      final matches = evento.titulo.toLowerCase().contains(lowercaseQuery) ||
           (evento.lugar?.toLowerCase().contains(lowercaseQuery) ?? false) ||
           (evento.notas?.toLowerCase().contains(lowercaseQuery) ?? false);
-    }).toList();
 
-    final tareas = getAllTareas().where((tarea) {
-      return tarea.descripcion.toLowerCase().contains(lowercaseQuery) ||
+      if (matches) {
+        eventos.addAll(evento.generateRecurringInstances());
+      }
+    }
+
+    final tareas = <dynamic>[];
+    for (final tarea in tareasBoxInstance.values) {
+      if (tarea.isRecurringInstance) continue;
+
+      final matches = tarea.descripcion.toLowerCase().contains(lowercaseQuery) ||
           (tarea.categoria?.toLowerCase().contains(lowercaseQuery) ?? false);
-    }).toList();
 
-    final contactos = getAllContactos().where((contacto) {
+      if (matches) {
+        tareas.addAll(tarea.generateRecurringInstances());
+      }
+    }
+
+    final contactos = contactosBoxInstance.values.where((contacto) {
       return contacto.nombre.toLowerCase().contains(lowercaseQuery) ||
           contacto.telefono.contains(query) ||
           (contacto.email?.toLowerCase().contains(lowercaseQuery) ?? false);
