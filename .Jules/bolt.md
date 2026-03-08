@@ -1,0 +1,3 @@
+## 2024-03-08 - Optimize searchAll to prevent unnecessary recurrence generation
+**Learning:** Expanding recurrent events prior to search filtering (like `getAllEventos()` does by calling `generateRecurringInstances()` for every event in the database) creates severe performance bottlenecks and memory pressure. It makes search O(N*M) where N is events and M is generated instances, which can be massive.
+**Action:** Filter the parent events directly from the Hive box values first, and *only* if the parent matches the search predicate, call `generateRecurringInstances()` to expand the matches.
