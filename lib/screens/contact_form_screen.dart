@@ -73,7 +73,11 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
       appBar: AppBar(
         title: Text(widget.contacto == null ? 'Nuevo Contacto' : 'Editar Contacto'),
         actions: [
-           IconButton(icon: const Icon(Icons.check), onPressed: _save),
+           IconButton(
+             icon: const Icon(Icons.check),
+             tooltip: 'Guardar contacto',
+             onPressed: _save,
+           ),
         ],
       ),
       body: Form(
@@ -83,13 +87,31 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Nombre'),
+              decoration: const InputDecoration(
+                label: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'Nombre'),
+                      TextSpan(text: ' *', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                ),
+              ),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _phoneController,
-              decoration: const InputDecoration(labelText: 'Teléfono'),
+              decoration: const InputDecoration(
+                label: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'Teléfono'),
+                      TextSpan(text: ' *', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                ),
+              ),
               keyboardType: TextInputType.phone,
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
