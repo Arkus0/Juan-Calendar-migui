@@ -13,12 +13,13 @@ class CalendarScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(selectedDateProvider);
-    final events = ref.watch(eventsProvider);
+    final eventsByDay = ref.watch(eventsByDayProvider);
 
     List<Evento> getEventsForDay(DateTime day) {
-      return events.where((event) {
-        return isSameDay(event.inicio, day);
-      }).toList();
+      // TableCalendar normalize the day to UTC midnight
+      // Performance Fix: Changed from O(N) list search to O(1) map lookup
+      final normalizedDay = DateTime.utc(day.year, day.month, day.day);
+      return eventsByDay[normalizedDay] ?? [];
     }
 
     final dayEvents = getEventsForDay(selectedDate);

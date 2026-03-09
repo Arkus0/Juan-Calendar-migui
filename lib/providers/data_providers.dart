@@ -22,6 +22,22 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
 
 // --- Eventos ---
 
+/// Provider que agrupa los eventos por día (optimizando la carga para TableCalendar)
+/// Mapeo O(N) una vez, para permitir O(1) de lectura en getEventsForDay.
+/// Normaliza la fecha a UTC midnight para alinear con la representación interna de TableCalendar.
+final eventsByDayProvider = Provider<Map<DateTime, List<Evento>>>((ref) {
+  final events = ref.watch(eventsProvider);
+  final map = <DateTime, List<Evento>>{};
+
+  for (final event in events) {
+    // Normalizamos a UTC midnight como requiere TableCalendar
+    final day = DateTime.utc(event.inicio.year, event.inicio.month, event.inicio.day);
+    map.putIfAbsent(day, () => []).add(event);
+  }
+
+  return map;
+});
+
 /// 🔥 REFACTORIZADO: Ahora usa inyección de dependencias
 class EventsNotifier extends StateNotifier<List<Evento>> {
   final HiveService _hiveService;
