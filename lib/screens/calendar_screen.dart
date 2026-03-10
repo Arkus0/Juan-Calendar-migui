@@ -92,6 +92,7 @@ class CalendarScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'calendar_fab',
+        tooltip: 'Nuevo evento',
         onPressed: () {
           Navigator.push(
             context,
