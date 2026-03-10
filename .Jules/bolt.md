@@ -1,0 +1,3 @@
+## 2024-05-24 - [O(1) Map Lookup for TableCalendar]
+**Learning:** `TableCalendar` calls `eventLoader` multiple times (up to 42 times per visible month view) during rendering. If `eventLoader` filters a large, un-indexed list for each day, it creates a severe $O(N \times M)$ rendering bottleneck. Furthermore, `TableCalendar` normalizes all dates to `DateTime.utc(year, month, day)`.
+**Action:** When integrating `TableCalendar` with dynamic event lists, always pre-group the events into a `Map<DateTime, List<Event>>` (using a derived provider or state object) where keys are strictly `DateTime.utc` midnight. Pass O(1) map lookups to `eventLoader` to ensure performant calendar rendering, and include both UTC and local date keys if tests might inject unnormalized local dates.
