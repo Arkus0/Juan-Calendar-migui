@@ -24,7 +24,8 @@ class DeviceContactService {
     } catch (e) {
       // Some devices/accounts can reject direct inserts (e.g., default cloud account).
       // Fallback: open the native contact insert UI so the user can save manually.
-      debugPrint('Direct insert failed: $e — opening external insert UI as fallback');
+      debugPrint(
+          'Direct insert failed: $e — opening external insert UI as fallback');
       try {
         await FlutterContacts.openExternalInsert();
       } catch (e2) {
