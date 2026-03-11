@@ -156,6 +156,26 @@ final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref)
   );
 });
 
+/// ⚡ Bolt: Optimización de rendimiento para TableCalendar
+/// Agrupa los eventos por día con fecha truncada a UTC para búsquedas O(1)
+final eventsByDayProvider = Provider<Map<DateTime, List<Evento>>>((ref) {
+  final events = ref.watch(eventsProvider);
+  final map = <DateTime, List<Evento>>{};
+
+  for (final event in events) {
+    // Normalizar la fecha a la medianoche UTC para compatibilidad con TableCalendar
+    final normalizedDate = DateTime.utc(
+      event.inicio.year,
+      event.inicio.month,
+      event.inicio.day,
+    );
+
+    map.putIfAbsent(normalizedDate, () => []).add(event);
+  }
+
+  return map;
+});
+
 // --- Tareas ---
 
 /// 🔥 REFACTORIZADO: Ahora usa inyección de dependencias

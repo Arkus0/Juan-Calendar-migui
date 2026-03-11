@@ -1,0 +1,4 @@
+
+## 2024-05-15 - [TableCalendar Rendering Bottleneck]
+**Learning:** `TableCalendar` calls the `eventLoader` callback for every single day rendered in its calendar view (typically 42 days for a month view). If `eventLoader` contains an O(N) operation like filtering a list of events (`events.where((e) => isSameDay(e.start, day))`), it results in an O(N * 42) bottleneck on every rebuild, causing noticeable lag when switching months or when the event list grows.
+**Action:** Always pre-calculate an O(1) lookup map (e.g., `Map<DateTime, List<Event>>`) using a separate provider (`eventsByDayProvider`) that normalizes the `DateTime` keys to midnight UTC (`DateTime.utc(year, month, day)`). Pass this map to the `eventLoader` to reduce complexity from O(N * 42) to O(N) on data change and O(1) per day render. Make sure to override this provider in tests with both UTC and local date keys to prevent test mismatches.
