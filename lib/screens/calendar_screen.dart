@@ -13,12 +13,12 @@ class CalendarScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(selectedDateProvider);
-    final events = ref.watch(eventsProvider);
+    final eventsByDay = ref.watch(eventsByDayProvider);
 
     List<Evento> getEventsForDay(DateTime day) {
-      return events.where((event) {
-        return isSameDay(event.inicio, day);
-      }).toList();
+      // ⚡ Bolt: Optimización de O(N) a O(1) usando pre-calculado Map
+      final normalizedDate = DateTime.utc(day.year, day.month, day.day);
+      return eventsByDay[normalizedDate] ?? const [];
     }
 
     final dayEvents = getEventsForDay(selectedDate);

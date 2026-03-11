@@ -81,6 +81,16 @@ void main() {
           }),
           // Override events
           eventsProvider.overrideWith((ref) => TestEventsNotifier(testEvents)),
+          // Override eventsByDayProvider for TableCalendar widget tests
+          eventsByDayProvider.overrideWith((ref) {
+            // Need both UTC and Local date keys just in case, but UTC is primary
+            final dateKeyUTC = DateTime.utc(fixedDate.year, fixedDate.month, fixedDate.day);
+            final dateKeyLocal = DateTime(fixedDate.year, fixedDate.month, fixedDate.day);
+            return {
+              dateKeyUTC: testEvents,
+              dateKeyLocal: testEvents,
+            };
+          }),
         ],
         child: const MaterialApp(
           home: CalendarScreen(),
