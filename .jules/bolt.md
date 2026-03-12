@@ -1,0 +1,3 @@
+## 2024-05-31 - [Optimize CalendarScreen day filtering]
+**Learning:** TableCalendar's `eventLoader` triggers O(N*M) lookups (where N is total events and M is visible days) when filtering the `events` list per day. Grouping events by UTC midnight date ahead of time yields an O(1) lookup.
+**Action:** When filtering events by day for TableCalendar, create a separate derived Provider that pre-groups the `events` list into a Map using `DateTime.utc(y, m, d)` as the stable key format expected by TableCalendar internals.
