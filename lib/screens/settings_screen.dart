@@ -112,13 +112,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           IconButton(
             icon: const Icon(Icons.save),
             onPressed: () {
-              ref.read(dossierTemplateProvider.notifier).updateTemplate(_controller.text);
+              ref
+                  .read(dossierTemplateProvider.notifier)
+                  .updateTemplate(_controller.text);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Plantilla guardada')),
               );
               Navigator.pop(context);
             },
-          )
+          ),
         ],
       ),
       body: _isLoading
@@ -129,10 +131,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // Sección de Notificaciones
                 const Text(
                   'Notificaciones',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 Card(
@@ -184,10 +183,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 vertical: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceVariant
-                                    .withOpacity(0.3),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceVariant.withOpacity(0.3),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(

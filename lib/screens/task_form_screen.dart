@@ -10,11 +10,7 @@ class TaskFormScreen extends ConsumerStatefulWidget {
   final Tarea? tarea;
   final String? initialDescription;
 
-  const TaskFormScreen({
-    super.key,
-    this.tarea,
-    this.initialDescription,
-  });
+  const TaskFormScreen({super.key, this.tarea, this.initialDescription});
 
   @override
   ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -29,7 +25,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   @override
   void initState() {
     super.initState();
-    _descController = TextEditingController(text: widget.tarea?.descripcion ?? widget.initialDescription ?? '');
+    _descController = TextEditingController(
+      text: widget.tarea?.descripcion ?? widget.initialDescription ?? '',
+    );
     _catController = TextEditingController(text: widget.tarea?.categoria ?? '');
     // Default to selected date from provider if new task, or today
     if (widget.tarea != null) {
@@ -94,7 +92,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   builder: (dialogContext) => AlertDialog(
                     title: const Text('Eliminar tarea'),
                     content: const Text(
-                        '¿Estás seguro de que quieres eliminar esta tarea?'),
+                      '¿Estás seguro de que quieres eliminar esta tarea?',
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialogContext),
@@ -138,7 +137,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _catController,
-              decoration: const InputDecoration(labelText: 'Categoría (Opcional)'),
+              decoration: const InputDecoration(
+                labelText: 'Categoría (Opcional)',
+              ),
             ),
             const SizedBox(height: 16),
             ListTile(

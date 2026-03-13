@@ -7,7 +7,9 @@ class OcrService {
   Future<String> processImage(String imagePath) async {
     final inputImage = InputImage.fromFilePath(imagePath);
     try {
-      final RecognizedText recognizedText = await _textRecognizer.processImage(inputImage);
+      final RecognizedText recognizedText = await _textRecognizer.processImage(
+        inputImage,
+      );
       return recognizedText.text;
     } catch (e) {
       debugPrint('OCR Error: $e');
