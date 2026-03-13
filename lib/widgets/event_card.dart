@@ -36,8 +36,9 @@ class EventCard extends StatelessWidget {
     // 🔥 NUEVO: Verificar si hay notas
     final hasNotes = evento.notas != null && evento.notas!.isNotEmpty;
     // 🔥 NUEVO: Verificar si es recurrente
-    final isRecurring = evento.recurrence != null &&
-                       evento.recurrence!.type != RecurrenceType.none;
+    final isRecurring =
+        evento.recurrence != null &&
+        evento.recurrence!.type != RecurrenceType.none;
 
     return Card(
       elevation: 2,
@@ -47,10 +48,7 @@ class EventCard extends StatelessWidget {
         leading: Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         title: Row(
           children: [
@@ -74,11 +72,7 @@ class EventCard extends StatelessWidget {
             if (hasNotes)
               Padding(
                 padding: const EdgeInsets.only(left: 4),
-                child: Icon(
-                  Icons.note,
-                  size: 16,
-                  color: Colors.amber[700],
-                ),
+                child: Icon(Icons.note, size: 16, color: Colors.amber[700]),
               ),
           ],
         ),

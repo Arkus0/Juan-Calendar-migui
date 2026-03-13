@@ -19,10 +19,10 @@ class WhatsAppService {
 
     Uri url;
     if (Platform.isAndroid) {
-       url = Uri.parse("https://wa.me/$cleanPhone?text=$encodedMessage");
+      url = Uri.parse("https://wa.me/$cleanPhone?text=$encodedMessage");
     } else {
-       // iOS usually handles wa.me too, or whatsapp://send
-       url = Uri.parse("https://wa.me/$cleanPhone?text=$encodedMessage");
+      // iOS usually handles wa.me too, or whatsapp://send
+      url = Uri.parse("https://wa.me/$cleanPhone?text=$encodedMessage");
     }
 
     if (await canLaunchUrl(url)) {

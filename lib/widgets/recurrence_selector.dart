@@ -100,7 +100,10 @@ class _RecurrenceDialogState extends State<_RecurrenceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Frecuencia:', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Frecuencia:',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             _buildTypeSelector(),
             if (_type != RecurrenceType.none) ...[
@@ -137,22 +140,10 @@ class _RecurrenceDialogState extends State<_RecurrenceDialog> {
   Widget _buildTypeSelector() {
     return SegmentedButton<RecurrenceType>(
       segments: const [
-        ButtonSegment(
-          value: RecurrenceType.none,
-          label: Text('Nunca'),
-        ),
-        ButtonSegment(
-          value: RecurrenceType.daily,
-          label: Text('Diario'),
-        ),
-        ButtonSegment(
-          value: RecurrenceType.weekly,
-          label: Text('Semanal'),
-        ),
-        ButtonSegment(
-          value: RecurrenceType.monthly,
-          label: Text('Mensual'),
-        ),
+        ButtonSegment(value: RecurrenceType.none, label: Text('Nunca')),
+        ButtonSegment(value: RecurrenceType.daily, label: Text('Diario')),
+        ButtonSegment(value: RecurrenceType.weekly, label: Text('Semanal')),
+        ButtonSegment(value: RecurrenceType.monthly, label: Text('Mensual')),
       ],
       selected: {_type},
       onSelectionChanged: (Set<RecurrenceType> selected) {
@@ -181,9 +172,7 @@ class _RecurrenceDialogState extends State<_RecurrenceDialog> {
 
     return Row(
       children: [
-        Expanded(
-          child: Text(label),
-        ),
+        Expanded(child: Text(label)),
         const SizedBox(width: 16),
         SizedBox(
           width: 80,
@@ -207,9 +196,7 @@ class _RecurrenceDialogState extends State<_RecurrenceDialog> {
   Widget _buildCountSelector() {
     return Row(
       children: [
-        const Expanded(
-          child: Text('Número de repeticiones'),
-        ),
+        const Expanded(child: Text('Número de repeticiones')),
         const SizedBox(width: 16),
         SizedBox(
           width: 80,
