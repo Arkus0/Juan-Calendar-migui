@@ -1,0 +1,3 @@
+## 2025-03-13 - O(1) TableCalendar Event Loading
+**Learning:** `TableCalendar` evaluates its `eventLoader` multiple times per day (for the whole visible range). Filtering a large flat list of events via O(N) comparisons (e.g., `events.where((e) => isSameDay(e.inicio, day))`) leads to severe O(N*M) performance bottlenecks where N is the total events and M is the days displayed.
+**Action:** When pre-grouping events into a map for `TableCalendar` (e.g., via `eventsByDayProvider`), normalize dates to midnight UTC (e.g., `DateTime.utc(year, month, day)`) to ensure stable map keys that correctly match `TableCalendar`'s internal day representation. This ensures lookups are O(1) and eliminates repeated filtering overhead.

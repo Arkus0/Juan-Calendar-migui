@@ -11,7 +11,9 @@ void main() {
     await HiveService().initialize();
   });
 
-  testWidgets('Delete button shows confirmation dialog', (WidgetTester tester) async {
+  testWidgets('Delete button shows confirmation dialog', (
+    WidgetTester tester,
+  ) async {
     final event = Evento(
       id: 'test-id',
       titulo: 'Test Event',
@@ -21,9 +23,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        child: MaterialApp(
-          home: EventFormScreen(evento: event),
-        ),
+        child: MaterialApp(home: EventFormScreen(evento: event)),
       ),
     );
 
@@ -37,7 +37,10 @@ void main() {
 
     // Verify dialog appears
     expect(find.text('Eliminar evento'), findsOneWidget);
-    expect(find.text('¿Estás seguro de que quieres eliminar este evento?'), findsOneWidget);
+    expect(
+      find.text('¿Estás seguro de que quieres eliminar este evento?'),
+      findsOneWidget,
+    );
 
     // Tap Cancel
     await tester.tap(find.text('Cancelar'));
