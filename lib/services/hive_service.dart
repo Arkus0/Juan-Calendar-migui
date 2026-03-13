@@ -156,7 +156,9 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha.isAfter(
+            startOfWeek.subtract(const Duration(days: 1)),
+          ) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -227,10 +229,6 @@ class HiveService {
           (contacto.email?.toLowerCase().contains(lowercaseQuery) ?? false);
     }).toList();
 
-    return {
-      'eventos': eventos,
-      'tareas': tareas,
-      'contactos': contactos,
-    };
+    return {'eventos': eventos, 'tareas': tareas, 'contactos': contactos};
   }
 }

@@ -17,9 +17,7 @@ class ContactCard extends StatelessWidget {
       elevation: 2,
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       child: ListTile(
-        leading: const CircleAvatar(
-          child: Icon(Icons.person),
-        ),
+        leading: const CircleAvatar(child: Icon(Icons.person)),
         title: Text(contacto.nombre),
         subtitle: Text(contacto.telefono),
         trailing: IconButton(

@@ -5,10 +5,14 @@ import 'settings_provider.dart';
 
 enum AgendaViewMode { day, week, month }
 
-final agendaViewProvider = StateProvider<AgendaViewMode>((ref) => AgendaViewMode.day);
+final agendaViewProvider = StateProvider<AgendaViewMode>(
+  (ref) => AgendaViewMode.day,
+);
 
 // Calendar format provider for TableCalendar
-final calendarFormatProvider = StateProvider<CalendarFormat>((ref) => CalendarFormat.month);
+final calendarFormatProvider = StateProvider<CalendarFormat>(
+  (ref) => CalendarFormat.month,
+);
 
 class SelectedDateNotifier extends StateNotifier<DateTime> {
   final PreferencesService _prefsService;
@@ -30,7 +34,8 @@ class SelectedDateNotifier extends StateNotifier<DateTime> {
   }
 }
 
-final selectedDateProvider = StateNotifierProvider<SelectedDateNotifier, DateTime>((ref) {
-  final prefsService = ref.watch(preferencesServiceProvider);
-  return SelectedDateNotifier(prefsService);
-});
+final selectedDateProvider =
+    StateNotifierProvider<SelectedDateNotifier, DateTime>((ref) {
+      final prefsService = ref.watch(preferencesServiceProvider);
+      return SelectedDateNotifier(prefsService);
+    });
