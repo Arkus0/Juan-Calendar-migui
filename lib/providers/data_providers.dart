@@ -32,9 +32,9 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
     required HiveService hiveService,
     required NotificationService notificationService,
     bool loadOnInit = true,
-  })  : _hiveService = hiveService,
-        _notificationService = notificationService,
-        super([]) {
+  }) : _hiveService = hiveService,
+       _notificationService = notificationService,
+       super([]) {
     if (loadOnInit) _loadData();
   }
 
@@ -62,8 +62,10 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
         lugar: 'Sala X, Sevilla',
         notas: 'Llevar guitarra acústica extra. Setlist: Rock español clásico.',
         cache: 500.0,
-        setlist: '1. Entre dos tierras\n2. La chispa adecuada\n3. Maldito duende\n4. Por la cara\n5. Se acabó',
-        rider: 'Rider técnico:\n- 2 micrófonos SM58\n- Amplificador Fender\n- Monitor de retorno\n\nHospitalidad:\n- 6 cervezas\n- Agua y refrescos\n- Bocadillos',
+        setlist:
+            '1. Entre dos tierras\n2. La chispa adecuada\n3. Maldito duende\n4. Por la cara\n5. Se acabó',
+        rider:
+            'Rider técnico:\n- 2 micrófonos SM58\n- Amplificador Fender\n- Monitor de retorno\n\nHospitalidad:\n- 6 cervezas\n- Agua y refrescos\n- Bocadillos',
         reminders: [60, 1440], // 1 hora y 1 día antes
       ),
       Evento(
@@ -73,7 +75,8 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
         inicio: now.add(const Duration(days: 1, hours: 10)),
         fin: now.add(const Duration(days: 1, hours: 12)),
         lugar: 'Cafetería Central, Calle Sierpes 15, Sevilla',
-        notas: 'Discutir nuevos contratos y fechas de conciertos para el verano.',
+        notas:
+            'Discutir nuevos contratos y fechas de conciertos para el verano.',
         reminders: [30, 120], // 30 min y 2 horas antes
       ),
       Evento(
@@ -144,7 +147,9 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
 }
 
 /// 🔥 REFACTORIZADO: Provider con inyección de dependencias
-final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref) {
+final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((
+  ref,
+) {
   // Obtener servicios del contenedor de Riverpod
   final hiveService = ref.watch(hiveServiceProvider);
   final notificationService = ref.watch(notificationServiceProvider);
@@ -154,6 +159,32 @@ final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref)
     hiveService: hiveService,
     notificationService: notificationService,
   );
+});
+
+/// ⚡ OPTIMIZACIÓN: Provider que pre-agrupa los eventos por día.
+/// TableCalendar necesita consultar eventos por cada día renderizado.
+/// Hacer un `.where` (O(N)) por cada día visible causaba un cuello de botella O(N*M).
+/// Al pre-agruparlos aquí (O(N)), cada consulta en el calendario se convierte en un O(1).
+final eventsByDayProvider = Provider<Map<DateTime, List<Evento>>>((ref) {
+  final events = ref.watch(eventsProvider);
+  final map = <DateTime, List<Evento>>{};
+
+  for (final event in events) {
+    // Normalizar a UTC a las 00:00:00 para alinear con las claves internas de TableCalendar
+    final dayKey = DateTime.utc(
+      event.inicio.year,
+      event.inicio.month,
+      event.inicio.day,
+    );
+
+    if (map.containsKey(dayKey)) {
+      map[dayKey]!.add(event);
+    } else {
+      map[dayKey] = [event];
+    }
+  }
+
+  return map;
 });
 
 // --- Tareas ---
@@ -167,9 +198,9 @@ class TasksNotifier extends StateNotifier<List<Tarea>> {
   TasksNotifier({
     required HiveService hiveService,
     required NotificationService notificationService,
-  })  : _hiveService = hiveService,
-        _notificationService = notificationService,
-        super([]) {
+  }) : _hiveService = hiveService,
+       _notificationService = notificationService,
+       super([]) {
     _loadData();
   }
 
@@ -300,10 +331,9 @@ class ContactsNotifier extends StateNotifier<List<Contacto>> {
   final HiveService _hiveService;
 
   // Constructor con inyección de dependencias
-  ContactsNotifier({
-    required HiveService hiveService,
-  })  : _hiveService = hiveService,
-        super([]) {
+  ContactsNotifier({required HiveService hiveService})
+    : _hiveService = hiveService,
+      super([]) {
     _loadData();
   }
 
@@ -379,12 +409,11 @@ class ContactsNotifier extends StateNotifier<List<Contacto>> {
 }
 
 /// 🔥 REFACTORIZADO: Provider con inyección de dependencias
-final contactsProvider = StateNotifierProvider<ContactsNotifier, List<Contacto>>((ref) {
-  // Obtener servicio del contenedor de Riverpod
-  final hiveService = ref.watch(hiveServiceProvider);
+final contactsProvider =
+    StateNotifierProvider<ContactsNotifier, List<Contacto>>((ref) {
+      // Obtener servicio del contenedor de Riverpod
+      final hiveService = ref.watch(hiveServiceProvider);
 
-  // Crear el notifier con dependencia inyectada
-  return ContactsNotifier(
-    hiveService: hiveService,
-  );
-});
+      // Crear el notifier con dependencia inyectada
+      return ContactsNotifier(hiveService: hiveService);
+    });

@@ -135,7 +135,9 @@ class _ReminderDialogState extends State<_ReminderDialog> {
               return ListTile(
                 title: Text(preset['label']),
                 leading: Icon(
-                  _selectedPreset == preset['minutes'] ? Icons.radio_button_checked : Icons.radio_button_off,
+                  _selectedPreset == preset['minutes']
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
                 ),
                 onTap: () {
                   setState(() {
@@ -158,9 +160,14 @@ class _ReminderDialogState extends State<_ReminderDialog> {
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       labelText: 'Valor',
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
-                    controller: TextEditingController(text: _customValue.toString()),
+                    controller: TextEditingController(
+                      text: _customValue.toString(),
+                    ),
                     onChanged: (value) {
                       _customValue = int.tryParse(value) ?? 30;
                     },
@@ -172,10 +179,16 @@ class _ReminderDialogState extends State<_ReminderDialog> {
                     initialValue: _customUnit,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'minutes', child: Text('Minutos')),
+                      DropdownMenuItem(
+                        value: 'minutes',
+                        child: Text('Minutos'),
+                      ),
                       DropdownMenuItem(value: 'hours', child: Text('Horas')),
                       DropdownMenuItem(value: 'days', child: Text('Días')),
                     ],
