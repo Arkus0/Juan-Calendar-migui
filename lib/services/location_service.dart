@@ -63,7 +63,8 @@ class LocationService {
   /// Abre Google Maps con una búsqueda de lugar
   Future<void> openMapWithLocation(String location) async {
     final encodedLocation = Uri.encodeComponent(location);
-    final url = 'https://www.google.com/maps/search/?api=1&query=$encodedLocation';
+    final url =
+        'https://www.google.com/maps/search/?api=1&query=$encodedLocation';
 
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
@@ -75,7 +76,8 @@ class LocationService {
 
   /// Abre Google Maps con coordenadas específicas
   Future<void> openMapWithCoordinates(double latitude, double longitude) async {
-    final url = 'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude';
+    final url =
+        'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude';
 
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
@@ -95,7 +97,8 @@ class LocationService {
     }
 
     final encodedDestination = Uri.encodeComponent(location);
-    final url = 'https://www.google.com/maps/dir/?api=1'
+    final url =
+        'https://www.google.com/maps/dir/?api=1'
         '&origin=${position.latitude},${position.longitude}'
         '&destination=$encodedDestination'
         '&travelmode=driving';

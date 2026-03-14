@@ -37,7 +37,8 @@ class DossierTemplateNotifier extends StateNotifier<String> {
   }
 }
 
-final dossierTemplateProvider = StateNotifierProvider<DossierTemplateNotifier, String>((ref) {
-  final prefsService = ref.watch(preferencesServiceProvider);
-  return DossierTemplateNotifier(prefsService);
-});
+final dossierTemplateProvider =
+    StateNotifierProvider<DossierTemplateNotifier, String>((ref) {
+      final prefsService = ref.watch(preferencesServiceProvider);
+      return DossierTemplateNotifier(prefsService);
+    });

@@ -1,0 +1,3 @@
+## 2024-05-24 - [Optimize TableCalendar Event Loading]
+**Learning:** `TableCalendar.eventLoader` invokes its callback for every single rendered day on the calendar. Filtering a global list of events via `List.where` inside this callback leads to severe O(N*M) performance bottlenecks (where N = total events, M = rendered days) causing the UI to freeze or drop frames when there are many events.
+**Action:** When using `TableCalendar`, always extract event grouping into a separate Riverpod Provider (like `eventsByDayProvider`) that pre-calculates an O(1) map using normalized UTC dates as keys, thereby converting the `eventLoader` into a simple map lookup.
