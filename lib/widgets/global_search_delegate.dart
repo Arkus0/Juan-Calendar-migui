@@ -38,6 +38,7 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       if (query.isNotEmpty)
         IconButton(
           icon: const Icon(Icons.clear),
+          tooltip: 'Limpiar búsqueda',
           onPressed: () {
             query = '';
             showSuggestions(context);
@@ -50,6 +51,7 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
   Widget buildLeading(BuildContext context) {
     return IconButton(
       icon: const Icon(Icons.arrow_back),
+      tooltip: 'Atrás',
       onPressed: () => close(context, ''),
     );
   }
@@ -69,13 +71,19 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
             Icon(
               Icons.search,
               size: 64,
-              color: Theme.of(context).colorScheme.onSurface.withAlpha((0.3 * 255).round()),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withAlpha((0.3 * 255).round()),
             ),
             const SizedBox(height: 16),
             Text(
               'Busca eventos, tareas o contactos',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withAlpha((0.5 * 255).round()),
                 fontSize: 16,
               ),
             ),
@@ -109,13 +117,19 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
             Icon(
               Icons.search_off,
               size: 64,
-              color: Theme.of(context).colorScheme.onSurface.withAlpha((0.3 * 255).round()),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withAlpha((0.3 * 255).round()),
             ),
             const SizedBox(height: 16),
             Text(
               'No se encontraron resultados',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withAlpha((0.5 * 255).round()),
                 fontSize: 16,
               ),
             ),
@@ -148,7 +162,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
   Widget _buildSectionHeader(BuildContext context, String title, int count) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: Theme.of(context).colorScheme.surfaceContainerHighest.withAlpha((0.3 * 255).round()),
+      color: Theme.of(context)
+          .colorScheme
+          .surfaceContainerHighest
+          .withAlpha((0.3 * 255).round()),
       child: Row(
         children: [
           Text(
@@ -163,7 +180,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withAlpha((0.1 * 255).round()),
+              color: Theme.of(context)
+                  .colorScheme
+                  .primary
+                  .withAlpha((0.1 * 255).round()),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -213,7 +233,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.5 * 255).round()),
       ),
       onTap: () {
         close(context, '');
@@ -260,7 +283,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.5 * 255).round()),
       ),
       onTap: () {
         close(context, '');
@@ -277,7 +303,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
   Widget _buildContactoTile(BuildContext context, Contacto contacto) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: Theme.of(context).colorScheme.primary.withAlpha((0.2 * 255).round()),
+        backgroundColor: Theme.of(context)
+            .colorScheme
+            .primary
+            .withAlpha((0.2 * 255).round()),
         child: Text(
           contacto.nombre[0].toUpperCase(),
           style: TextStyle(
@@ -303,7 +332,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.5 * 255).round()),
       ),
       onTap: () {
         close(context, '');
