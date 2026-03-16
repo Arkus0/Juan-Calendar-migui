@@ -156,7 +156,9 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha.isAfter(
+            startOfWeek.subtract(const Duration(days: 1)),
+          ) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -210,16 +212,61 @@ class HiveService {
   Map<String, List<dynamic>> searchAll(String query) {
     final lowercaseQuery = query.toLowerCase();
 
-    final eventos = getAllEventos().where((evento) {
-      return evento.titulo.toLowerCase().contains(lowercaseQuery) ||
+    // ⚡ BOLT OPTIMIZATION:
+    // Filter parent entities before expanding their recurring instances.
+    // This reduces string comparisons and object creations from O(N * M) to O(N) comparisons and O(K * M) object creations.
+
+    final matchingEventos = <Evento>[];
+    for (var evento in eventosBoxInstance.values) {
+      // For performance, we skip generating instances of ALL events.
+      // We only evaluate the parent event, OR instances that have been modified (exceptions).
+      if (evento.isRecurringInstance) {
+        // If it is a recurring instance, we must check it independently because
+        // it might have been modified with notes or titles that the parent doesn't have.
+        final matchesInstance = evento.titulo
+                .toLowerCase()
+                .contains(lowercaseQuery) ||
+            (evento.lugar?.toLowerCase().contains(lowercaseQuery) ?? false) ||
+            (evento.notas?.toLowerCase().contains(lowercaseQuery) ?? false);
+
+        if (matchesInstance) {
+          matchingEventos.add(evento);
+        }
+        continue;
+      }
+
+      final matches = evento.titulo.toLowerCase().contains(lowercaseQuery) ||
           (evento.lugar?.toLowerCase().contains(lowercaseQuery) ?? false) ||
           (evento.notas?.toLowerCase().contains(lowercaseQuery) ?? false);
-    }).toList();
 
-    final tareas = getAllTareas().where((tarea) {
-      return tarea.descripcion.toLowerCase().contains(lowercaseQuery) ||
+      if (matches) {
+        matchingEventos.addAll(evento.generateRecurringInstances());
+      }
+    }
+
+    final matchingTareas = <Tarea>[];
+    for (var tarea in tareasBoxInstance.values) {
+      if (tarea.isRecurringInstance) {
+        final matchesInstance = tarea.descripcion
+                .toLowerCase()
+                .contains(lowercaseQuery) ||
+            (tarea.categoria?.toLowerCase().contains(lowercaseQuery) ?? false);
+
+        if (matchesInstance) {
+          matchingTareas.add(tarea);
+        }
+        continue;
+      }
+
+      final matches = tarea.descripcion
+              .toLowerCase()
+              .contains(lowercaseQuery) ||
           (tarea.categoria?.toLowerCase().contains(lowercaseQuery) ?? false);
-    }).toList();
+
+      if (matches) {
+        matchingTareas.addAll(tarea.generateRecurringInstances());
+      }
+    }
 
     final contactos = getAllContactos().where((contacto) {
       return contacto.nombre.toLowerCase().contains(lowercaseQuery) ||
@@ -228,8 +275,8 @@ class HiveService {
     }).toList();
 
     return {
-      'eventos': eventos,
-      'tareas': tareas,
+      'eventos': matchingEventos,
+      'tareas': matchingTareas,
       'contactos': contactos,
     };
   }
