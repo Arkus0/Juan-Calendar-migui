@@ -1,0 +1,3 @@
+## 2024-05-24 - [Avoid Repeated Recurring Instance Generation]
+**Learning:** Hive operations like `getAllEventos()` and `getAllTareas()` iterate over parents and run `generateRecurringInstances()` dynamically. Calling these repeatedly (e.g. from Riverpod providers recalculating state, widget rebuilds, or multiple filtered view methods) causes O(N*M) bottlenecks.
+**Action:** Implement an in-memory list cache in `HiveService` that stores the generated list of all parent and recurring instances. Return a shallow copy (`List.of`) of this cache on reads, and invalidate it `cache = null` before any awaited mutation operation (`put`, `delete`).
