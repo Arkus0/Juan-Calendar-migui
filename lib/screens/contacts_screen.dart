@@ -34,12 +34,14 @@ class ContactsScreen extends ConsumerWidget {
                 final contact = contacts[index];
                 return ContactCard(
                   contacto: contact,
-                  onSendDossier: () => sendDossier(contact.nombre, contact.telefono),
+                  onSendDossier: () =>
+                      sendDossier(contact.nombre, contact.telefono),
                 );
               },
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'contacts_fab',
+        tooltip: 'Nuevo contacto',
         onPressed: () {
           Navigator.push(
             context,
