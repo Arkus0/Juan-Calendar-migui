@@ -36,29 +36,18 @@ final lightTheme = ThemeData(
     seedColor: const Color(0xFF1976D2), // Azul profesional
     brightness: Brightness.light,
   ),
-  appBarTheme: const AppBarTheme(
-    centerTitle: false,
-    elevation: 0,
-  ),
+  appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
   cardTheme: CardThemeData(
     elevation: 2,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   ),
-  floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    elevation: 4,
-  ),
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(elevation: 4),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-    ),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
   ),
   chipTheme: ChipThemeData(
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
   ),
 );
 
@@ -70,28 +59,17 @@ final darkTheme = ThemeData(
     seedColor: const Color(0xFF1976D2), // Azul profesional
     brightness: Brightness.dark,
   ),
-  appBarTheme: const AppBarTheme(
-    centerTitle: false,
-    elevation: 0,
-  ),
+  appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
   cardTheme: CardThemeData(
     elevation: 2,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   ),
-  floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    elevation: 4,
-  ),
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(elevation: 4),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-    ),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
   ),
   chipTheme: ChipThemeData(
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
   ),
 );

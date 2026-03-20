@@ -13,10 +13,7 @@ class TaskCard extends StatelessWidget {
       elevation: 1,
       margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
       child: ListTile(
-        leading: Checkbox(
-          value: tarea.completada,
-          onChanged: onToggle,
-        ),
+        leading: Checkbox(value: tarea.completada, onChanged: onToggle),
         title: Text(
           tarea.descripcion,
           style: TextStyle(

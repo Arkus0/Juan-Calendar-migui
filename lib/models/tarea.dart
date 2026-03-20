@@ -104,7 +104,8 @@ class Tarea extends HiveObject {
       parentId: json['parentId'] as String?,
       isRecurringInstance: json['isRecurringInstance'] as bool? ?? false,
       reminders: (json['reminders'] as List<dynamic>?)?.cast<int>() ?? [],
-      hora: json['hora'] != null ? DateTime.parse(json['hora'] as String) : null,
+      hora:
+          json['hora'] != null ? DateTime.parse(json['hora'] as String) : null,
     );
   }
 
