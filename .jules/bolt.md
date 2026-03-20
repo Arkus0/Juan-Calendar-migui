@@ -1,0 +1,3 @@
+## 2024-03-20 - O(N*M) list filtering in TableCalendar
+**Learning:** TableCalendar's `eventLoader` is called for every visible day when building the calendar grid. Using `events.where((e) => isSameDay(e.inicio, day)).toList()` inside `eventLoader` causes an O(N) operation per day, creating an O(N*M) performance bottleneck where N is total events and M is rendered days.
+**Action:** Always pre-group events into a `Map<DateTime, List<Evento>>` normalized to midnight UTC (`DateTime.utc(y,m,d)`) and expose it via a Riverpod provider (e.g. `eventsByDayProvider`). Use this provider in `TableCalendar.eventLoader` for an O(1) map lookup.
