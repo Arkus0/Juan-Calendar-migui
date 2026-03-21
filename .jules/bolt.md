@@ -1,0 +1,4 @@
+
+## 2024-03-21 - Optimize TableCalendar Event Loading
+**Learning:** TableCalendar's `eventLoader` runs for every visible day in the calendar grid (often 42 days). Using a linear `.where` filter on a large list of events inside this callback results in an $O(N \times M)$ performance bottleneck ($N$ events $\times$ $M$ visible days). Pre-grouping events by day into a `Map` changes the lookup to $O(1)$ and eliminates the bottleneck. Also, storing UTC-normalized dates ensures predictable behavior for `TableCalendar`'s internal representations, though keeping local fallback helps with tests.
+**Action:** When using `TableCalendar`, always extract event filtering logic into a separate Riverpod provider (e.g., `eventsByDayProvider`) that pre-computes a `Map<DateTime, List<Evento>>` for $O(1)$ lookups, and ensure keys are properly normalized to midnight UTC to match `TableCalendar`'s expectations.
