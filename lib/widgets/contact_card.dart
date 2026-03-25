@@ -18,12 +18,14 @@ class ContactCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       child: ListTile(
         leading: const CircleAvatar(
-          child: Icon(Icons.person),
+          child: Icon(Icons.person, semanticLabel: 'Contacto'),
         ),
         title: Text(contacto.nombre),
         subtitle: Text(contacto.telefono),
         trailing: IconButton(
-          icon: const Icon(Icons.send_to_mobile, color: Colors.green),
+          icon: const Icon(Icons.send_to_mobile,
+              color: Colors.green,
+              semanticLabel: 'Enviar dossier por WhatsApp'),
           tooltip: 'Enviar Dossier',
           onPressed: onSendDossier,
         ),
