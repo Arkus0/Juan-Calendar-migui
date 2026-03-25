@@ -16,6 +16,11 @@ class HiveService {
 
   bool _initialized = false;
 
+  // Caches en memoria para prevenir cuellos de botella O(N*M)
+  // por la generación repetida de instancias recurrentes
+  List<Evento>? _cachedEventos;
+  List<Tarea>? _cachedTareas;
+
   /// Inicializa Hive y registra adapters
   Future<void> initialize() async {
     if (_initialized) return;
@@ -68,11 +73,21 @@ class HiveService {
 
   /// Guarda o actualiza un evento
   Future<void> saveEvento(Evento evento) async {
+    // Invalidar caché ANTES del await para evitar que notifiers propaguen datos obsoletos
+    _cachedEventos = null;
     await eventosBoxInstance.put(evento.id, evento);
   }
 
   /// Obtiene todos los eventos (incluyendo instancias recurrentes generadas)
   List<Evento> getAllEventos() {
+    // ⚡ Bolt: Usar caché en memoria para evitar el cuello de botella O(N*M)
+    // causado por generar instancias de eventos recurrentes en cada lectura.
+    if (_cachedEventos != null) {
+      return List.of(
+        _cachedEventos!,
+      ); // Shallow copy para evitar mutaciones externas
+    }
+
     final eventos = eventosBoxInstance.values.toList();
     final allInstances = <Evento>[];
 
@@ -84,7 +99,8 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    _cachedEventos = allInstances;
+    return List.of(_cachedEventos!);
   }
 
   /// Obtiene un evento por ID
@@ -94,6 +110,8 @@ class HiveService {
 
   /// Elimina un evento
   Future<void> deleteEvento(String id) async {
+    // Invalidar caché ANTES del await
+    _cachedEventos = null;
     await eventosBoxInstance.delete(id);
   }
 
@@ -111,11 +129,21 @@ class HiveService {
 
   /// Guarda o actualiza una tarea
   Future<void> saveTarea(Tarea tarea) async {
+    // Invalidar caché ANTES del await
+    _cachedTareas = null;
     await tareasBoxInstance.put(tarea.id, tarea);
   }
 
   /// Obtiene todas las tareas (incluyendo instancias recurrentes generadas)
   List<Tarea> getAllTareas() {
+    // ⚡ Bolt: Usar caché en memoria para evitar el cuello de botella O(N*M)
+    // causado por generar instancias de tareas recurrentes en cada lectura.
+    if (_cachedTareas != null) {
+      return List.of(
+        _cachedTareas!,
+      ); // Shallow copy para evitar mutaciones externas
+    }
+
     final tareas = tareasBoxInstance.values.toList();
     final allInstances = <Tarea>[];
 
@@ -127,7 +155,8 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    _cachedTareas = allInstances;
+    return List.of(_cachedTareas!);
   }
 
   /// Obtiene una tarea por ID
@@ -137,6 +166,8 @@ class HiveService {
 
   /// Elimina una tarea
   Future<void> deleteTarea(String id) async {
+    // Invalidar caché ANTES del await
+    _cachedTareas = null;
     await tareasBoxInstance.delete(id);
   }
 
@@ -156,7 +187,9 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha.isAfter(
+            startOfWeek.subtract(const Duration(days: 1)),
+          ) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -195,6 +228,8 @@ class HiveService {
 
   /// Limpia todas las cajas (útil para reset)
   Future<void> clearAll() async {
+    _cachedEventos = null;
+    _cachedTareas = null;
     await eventosBoxInstance.clear();
     await tareasBoxInstance.clear();
     await contactosBoxInstance.clear();
@@ -227,10 +262,6 @@ class HiveService {
           (contacto.email?.toLowerCase().contains(lowercaseQuery) ?? false);
     }).toList();
 
-    return {
-      'eventos': eventos,
-      'tareas': tareas,
-      'contactos': contactos,
-    };
+    return {'eventos': eventos, 'tareas': tareas, 'contactos': contactos};
   }
 }
