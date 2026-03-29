@@ -1,0 +1,3 @@
+## 2026-03-29 - Cache recurrent instance generation
+**Learning:** Dynamic generation of recurring instances for events and tasks on every fetch (`getAllEventos` and `getAllTareas`) creates an O(N*M) performance bottleneck, as all instances are recalculated constantly.
+**Action:** Implement an in-memory cache (`List<Evento>? _cachedEventos`) that stores the generated instances. Invalidate this cache *before* any asynchronous write operation (`put`, `delete`, `clear`) to Hive to prevent `ValueListenable` from triggering UI updates with stale data while returning a shallow copy (`List.of`) to prevent cache corruption.
