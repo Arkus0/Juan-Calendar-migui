@@ -36,8 +36,9 @@ class EventCard extends StatelessWidget {
     // 🔥 NUEVO: Verificar si hay notas
     final hasNotes = evento.notas != null && evento.notas!.isNotEmpty;
     // 🔥 NUEVO: Verificar si es recurrente
-    final isRecurring = evento.recurrence != null &&
-                       evento.recurrence!.type != RecurrenceType.none;
+    final isRecurring =
+        evento.recurrence != null &&
+        evento.recurrence!.type != RecurrenceType.none;
 
     return Card(
       elevation: 2,
@@ -47,10 +48,7 @@ class EventCard extends StatelessWidget {
         leading: Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         title: Row(
           children: [
@@ -68,6 +66,7 @@ class EventCard extends StatelessWidget {
                   Icons.repeat,
                   size: 16,
                   color: color.withAlpha((0.7 * 255).round()),
+                  semanticLabel: 'Evento recurrente',
                 ),
               ),
             // 🔥 NUEVO: Indicador de notas
@@ -78,6 +77,7 @@ class EventCard extends StatelessWidget {
                   Icons.note,
                   size: 16,
                   color: Colors.amber[700],
+                  semanticLabel: 'Tiene notas',
                 ),
               ),
           ],
@@ -95,6 +95,7 @@ class EventCard extends StatelessWidget {
                     Icons.location_on,
                     size: 14,
                     color: Theme.of(context).textTheme.bodySmall?.color,
+                    semanticLabel: 'Ubicación',
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -117,6 +118,7 @@ class EventCard extends StatelessWidget {
                       Icons.chat_bubble_outline,
                       size: 14,
                       color: Colors.amber[700],
+                      semanticLabel: 'Notas',
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -144,6 +146,7 @@ class EventCard extends StatelessWidget {
                       Icons.repeat,
                       size: 14,
                       color: color.withAlpha((0.7 * 255).round()),
+                      semanticLabel: 'Recurrencia',
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -182,6 +185,7 @@ class EventCard extends StatelessWidget {
                       Icons.notifications_active,
                       size: 12,
                       color: Theme.of(context).colorScheme.primary,
+                      semanticLabel: 'Recordatorios',
                     ),
                     const SizedBox(width: 2),
                     Text(
