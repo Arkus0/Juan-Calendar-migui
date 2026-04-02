@@ -1,0 +1,1 @@
+## 2024-03-24 - [HiveService] **Learning:** Repeated O(N*M) generation of recurring instances creates performance bottleneck. **Action:** Cache generated instances to avoid regenerating them on every read.
