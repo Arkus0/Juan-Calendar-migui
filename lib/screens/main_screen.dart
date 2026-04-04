@@ -48,14 +48,21 @@ class _MainScreenState extends State<MainScreen> {
 
   void _initSharingListener() {
     // Stream
-    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
-      _processSharedFiles(value);
-    }, onError: (err) {
-      debugPrint("getIntentDataStream error: $err");
-    });
+    _intentDataStreamSubscription = ReceiveSharingIntent.instance
+        .getMediaStream()
+        .listen(
+          (List<SharedMediaFile> value) {
+            _processSharedFiles(value);
+          },
+          onError: (err) {
+            debugPrint("getIntentDataStream error: $err");
+          },
+        );
 
     // Initial
-    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+    ReceiveSharingIntent.instance.getInitialMedia().then((
+      List<SharedMediaFile> value,
+    ) {
       if (value.isNotEmpty) {
         _processSharedFiles(value);
         ReceiveSharingIntent.instance.reset();
@@ -79,7 +86,11 @@ class _MainScreenState extends State<MainScreen> {
           _showProposal(text);
         } else {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo extraer texto de la imagen.')));
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('No se pudo extraer texto de la imagen.'),
+              ),
+            );
           }
         }
       }
@@ -111,23 +122,23 @@ class _MainScreenState extends State<MainScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             if (!_isListening) {
-               _isListening = true;
-               _voiceService.startListening(
-                 onResult: (text) {
-                   setState(() => recognizedText = text);
-                 },
-                 onListeningStateChanged: (isListening) {
-                    if (!isListening) {
-                      _isListening = false;
-                      if (Navigator.canPop(dialogContext)) {
-                        Navigator.pop(dialogContext);
-                      }
-                      if (recognizedText.isNotEmpty) {
-                        _showProposal(recognizedText);
-                      }
+              _isListening = true;
+              _voiceService.startListening(
+                onResult: (text) {
+                  setState(() => recognizedText = text);
+                },
+                onListeningStateChanged: (isListening) {
+                  if (!isListening) {
+                    _isListening = false;
+                    if (Navigator.canPop(dialogContext)) {
+                      Navigator.pop(dialogContext);
                     }
-                 }
-               );
+                    if (recognizedText.isNotEmpty) {
+                      _showProposal(recognizedText);
+                    }
+                  }
+                },
+              );
             }
 
             return AlertDialog(
@@ -136,25 +147,28 @@ class _MainScreenState extends State<MainScreen> {
                 children: [
                   const Icon(Icons.mic, size: 64, color: Colors.red),
                   const SizedBox(height: 16),
-                  Text(recognizedText.isEmpty ? 'Escuchando...' : recognizedText, textAlign: TextAlign.center),
+                  Text(
+                    recognizedText.isEmpty ? 'Escuchando...' : recognizedText,
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {
-                       _voiceService.stopListening();
+                      _voiceService.stopListening();
                     },
                     child: const Text('Detener'),
-                  )
+                  ),
                 ],
               ),
             );
-          }
+          },
         );
-      }
+      },
     ).then((_) {
-       if (_isListening) {
-         _voiceService.stopListening();
-         _isListening = false;
-       }
+      if (_isListening) {
+        _voiceService.stopListening();
+        _isListening = false;
+      }
     });
   }
 
@@ -171,6 +185,7 @@ class _MainScreenState extends State<MainScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.settings),
+            tooltip: 'Ajustes',
             onPressed: () {
               Navigator.push(
                 context,
@@ -180,10 +195,7 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
@@ -196,14 +208,8 @@ class _MainScreenState extends State<MainScreen> {
             icon: Icon(Icons.calendar_today),
             label: 'Calendario',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.checklist),
-            label: 'Agenda',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.contacts),
-            label: 'Contactos',
-          ),
+          NavigationDestination(icon: Icon(Icons.checklist), label: 'Agenda'),
+          NavigationDestination(icon: Icon(Icons.contacts), label: 'Contactos'),
         ],
       ),
     );
