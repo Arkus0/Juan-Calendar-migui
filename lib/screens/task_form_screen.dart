@@ -29,7 +29,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   @override
   void initState() {
     super.initState();
-    _descController = TextEditingController(text: widget.tarea?.descripcion ?? widget.initialDescription ?? '');
+    _descController = TextEditingController(
+        text: widget.tarea?.descripcion ?? widget.initialDescription ?? '');
     _catController = TextEditingController(text: widget.tarea?.categoria ?? '');
     // Default to selected date from provider if new task, or today
     if (widget.tarea != null) {
@@ -132,13 +133,19 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           children: [
             TextFormField(
               controller: _descController,
-              decoration: const InputDecoration(labelText: 'Descripción'),
+              decoration: const InputDecoration(
+                label: Text.rich(TextSpan(children: [
+                  TextSpan(text: 'Descripción '),
+                  TextSpan(text: '*', style: TextStyle(color: Colors.red))
+                ])),
+              ),
               validator: (v) => v == null || v.isEmpty ? 'Requerido' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _catController,
-              decoration: const InputDecoration(labelText: 'Categoría (Opcional)'),
+              decoration:
+                  const InputDecoration(labelText: 'Categoría (Opcional)'),
             ),
             const SizedBox(height: 16),
             ListTile(
