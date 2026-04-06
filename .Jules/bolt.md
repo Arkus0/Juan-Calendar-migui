@@ -1,0 +1,3 @@
+## 2024-10-24 - [HiveService Bottleneck: O(N*M) Instance Generation]
+**Learning:** Calling `getAllEventos()` or `getAllTareas()` recalculates recurring instances from root entities on every call, causing a severe O(N*M) performance bottleneck, especially in providers that load or refresh state. Additionally, `searchAll` compounded this by calling these methods and doing string matching *after* generation.
+**Action:** Implemented an in-memory cache (`_cachedEventos`, `_cachedTareas`) in `HiveService` that is invalidated on mutating operations (`put`, `delete`, `clear`). Optimized `searchAll` by querying raw `values` and only generating instances for root entities that match the query string, significantly reducing CPU cycles and string allocations.
