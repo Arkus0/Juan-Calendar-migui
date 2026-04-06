@@ -14,6 +14,11 @@ class HiveService {
   static const String tareasBox = 'tareas';
   static const String contactosBox = 'contactos';
 
+  // ⚡ Bolt: Cache in-memory lists to prevent O(N*M) generation of recurring instances
+  // on every provider load/refresh. Invalidated on save/delete/clear.
+  List<Evento>? _cachedEventos;
+  List<Tarea>? _cachedTareas;
+
   bool _initialized = false;
 
   /// Inicializa Hive y registra adapters
@@ -68,11 +73,14 @@ class HiveService {
 
   /// Guarda o actualiza un evento
   Future<void> saveEvento(Evento evento) async {
+    _cachedEventos = null;
     await eventosBoxInstance.put(evento.id, evento);
   }
 
   /// Obtiene todos los eventos (incluyendo instancias recurrentes generadas)
   List<Evento> getAllEventos() {
+    if (_cachedEventos != null) return _cachedEventos!;
+
     final eventos = eventosBoxInstance.values.toList();
     final allInstances = <Evento>[];
 
@@ -84,6 +92,7 @@ class HiveService {
       }
     }
 
+    _cachedEventos = allInstances;
     return allInstances;
   }
 
@@ -94,6 +103,7 @@ class HiveService {
 
   /// Elimina un evento
   Future<void> deleteEvento(String id) async {
+    _cachedEventos = null;
     await eventosBoxInstance.delete(id);
   }
 
@@ -111,11 +121,14 @@ class HiveService {
 
   /// Guarda o actualiza una tarea
   Future<void> saveTarea(Tarea tarea) async {
+    _cachedTareas = null;
     await tareasBoxInstance.put(tarea.id, tarea);
   }
 
   /// Obtiene todas las tareas (incluyendo instancias recurrentes generadas)
   List<Tarea> getAllTareas() {
+    if (_cachedTareas != null) return _cachedTareas!;
+
     final tareas = tareasBoxInstance.values.toList();
     final allInstances = <Tarea>[];
 
@@ -127,6 +140,7 @@ class HiveService {
       }
     }
 
+    _cachedTareas = allInstances;
     return allInstances;
   }
 
@@ -137,6 +151,7 @@ class HiveService {
 
   /// Elimina una tarea
   Future<void> deleteTarea(String id) async {
+    _cachedTareas = null;
     await tareasBoxInstance.delete(id);
   }
 
@@ -156,7 +171,8 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha
+              .isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -195,6 +211,8 @@ class HiveService {
 
   /// Limpia todas las cajas (útil para reset)
   Future<void> clearAll() async {
+    _cachedEventos = null;
+    _cachedTareas = null;
     await eventosBoxInstance.clear();
     await tareasBoxInstance.clear();
     await contactosBoxInstance.clear();
@@ -210,18 +228,32 @@ class HiveService {
   Map<String, List<dynamic>> searchAll(String query) {
     final lowercaseQuery = query.toLowerCase();
 
-    final eventos = getAllEventos().where((evento) {
+    // ⚡ Bolt: Pre-filter parent items before generating recurring instances to
+    // turn O(N*M) generation into O(N) filtering.
+    final filteredEventos = eventosBoxInstance.values.where((evento) {
       return evento.titulo.toLowerCase().contains(lowercaseQuery) ||
           (evento.lugar?.toLowerCase().contains(lowercaseQuery) ?? false) ||
           (evento.notas?.toLowerCase().contains(lowercaseQuery) ?? false);
-    }).toList();
+    });
+    final eventos = <Evento>[];
+    for (var evento in filteredEventos) {
+      if (!evento.isRecurringInstance) {
+        eventos.addAll(evento.generateRecurringInstances());
+      }
+    }
 
-    final tareas = getAllTareas().where((tarea) {
+    final filteredTareas = tareasBoxInstance.values.where((tarea) {
       return tarea.descripcion.toLowerCase().contains(lowercaseQuery) ||
           (tarea.categoria?.toLowerCase().contains(lowercaseQuery) ?? false);
-    }).toList();
+    });
+    final tareas = <Tarea>[];
+    for (var tarea in filteredTareas) {
+      if (!tarea.isRecurringInstance) {
+        tareas.addAll(tarea.generateRecurringInstances());
+      }
+    }
 
-    final contactos = getAllContactos().where((contacto) {
+    final contactos = contactosBoxInstance.values.where((contacto) {
       return contacto.nombre.toLowerCase().contains(lowercaseQuery) ||
           contacto.telefono.contains(query) ||
           (contacto.email?.toLowerCase().contains(lowercaseQuery) ?? false);
