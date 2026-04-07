@@ -1,0 +1,3 @@
+## 2025-05-24 - [Optimize TableCalendar event loading with O(1) map lookups]
+**Learning:** `TableCalendar`'s `eventLoader` triggers frequently and filtering a complete list of events (`O(N)`) for every day evaluation causes severe performance degradation as the event count scales.
+**Action:** Pre-group events by date into a map (`O(1)` lookup) wrapped in a separate Riverpod provider (`eventsByDayProvider`) and normalize `DateTime` map keys to UTC midnight to ensure consistent mapping and retrieval across `TableCalendar` and local state.
