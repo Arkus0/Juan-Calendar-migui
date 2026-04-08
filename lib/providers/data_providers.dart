@@ -62,8 +62,10 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
         lugar: 'Sala X, Sevilla',
         notas: 'Llevar guitarra acústica extra. Setlist: Rock español clásico.',
         cache: 500.0,
-        setlist: '1. Entre dos tierras\n2. La chispa adecuada\n3. Maldito duende\n4. Por la cara\n5. Se acabó',
-        rider: 'Rider técnico:\n- 2 micrófonos SM58\n- Amplificador Fender\n- Monitor de retorno\n\nHospitalidad:\n- 6 cervezas\n- Agua y refrescos\n- Bocadillos',
+        setlist:
+            '1. Entre dos tierras\n2. La chispa adecuada\n3. Maldito duende\n4. Por la cara\n5. Se acabó',
+        rider:
+            'Rider técnico:\n- 2 micrófonos SM58\n- Amplificador Fender\n- Monitor de retorno\n\nHospitalidad:\n- 6 cervezas\n- Agua y refrescos\n- Bocadillos',
         reminders: [60, 1440], // 1 hora y 1 día antes
       ),
       Evento(
@@ -73,7 +75,8 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
         inicio: now.add(const Duration(days: 1, hours: 10)),
         fin: now.add(const Duration(days: 1, hours: 12)),
         lugar: 'Cafetería Central, Calle Sierpes 15, Sevilla',
-        notas: 'Discutir nuevos contratos y fechas de conciertos para el verano.',
+        notas:
+            'Discutir nuevos contratos y fechas de conciertos para el verano.',
         reminders: [30, 120], // 30 min y 2 horas antes
       ),
       Evento(
@@ -144,7 +147,8 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
 }
 
 /// 🔥 REFACTORIZADO: Provider con inyección de dependencias
-final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref) {
+final eventsProvider =
+    StateNotifierProvider<EventsNotifier, List<Evento>>((ref) {
   // Obtener servicios del contenedor de Riverpod
   final hiveService = ref.watch(hiveServiceProvider);
   final notificationService = ref.watch(notificationServiceProvider);
@@ -154,6 +158,29 @@ final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref)
     hiveService: hiveService,
     notificationService: notificationService,
   );
+});
+
+/// ⚡ Bolt: Pre-group events by day to avoid O(N*M) calendar re-renders.
+/// O(N) initialization cost, but reduces TableCalendar's eventLoader from O(N*M) to O(1) lookups.
+final eventsByDayProvider = Provider<Map<DateTime, List<Evento>>>((ref) {
+  final events = ref.watch(eventsProvider);
+  final map = <DateTime, List<Evento>>{};
+
+  for (final event in events) {
+    // Normalize date to midnight UTC to match TableCalendar's internal day representation
+    final dateKey =
+        DateTime.utc(event.inicio.year, event.inicio.month, event.inicio.day);
+    map.putIfAbsent(dateKey, () => []).add(event);
+
+    // Also include local timezone keys to handle test environment quirks safely
+    final localKey =
+        DateTime(event.inicio.year, event.inicio.month, event.inicio.day);
+    if (localKey != dateKey) {
+      map.putIfAbsent(localKey, () => []).add(event);
+    }
+  }
+
+  return map;
 });
 
 // --- Tareas ---
@@ -379,7 +406,8 @@ class ContactsNotifier extends StateNotifier<List<Contacto>> {
 }
 
 /// 🔥 REFACTORIZADO: Provider con inyección de dependencias
-final contactsProvider = StateNotifierProvider<ContactsNotifier, List<Contacto>>((ref) {
+final contactsProvider =
+    StateNotifierProvider<ContactsNotifier, List<Contacto>>((ref) {
   // Obtener servicio del contenedor de Riverpod
   final hiveService = ref.watch(hiveServiceProvider);
 
