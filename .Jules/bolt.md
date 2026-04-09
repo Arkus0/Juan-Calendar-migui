@@ -1,0 +1,3 @@
+## 2024-06-15 - Use O(1) map lookup for TableCalendar eventLoader
+**Learning:** `TableCalendar`'s `eventLoader` is called frequently (especially during calendar swiping), and executing O(N) list filtering (`where`) on each call creates an O(N*M) bottleneck causing noticeable dropped frames.
+**Action:** When filtering dates for a calendar UI, always pre-group the items by date into a `Map<DateTime, List<T>>` (e.g. using a dedicated Provider) and normalize dates to UTC midnight so that `eventLoader` can perform O(1) lookups via `map[date]`. Ensure test overrides include both UTC and local variations for compatibility.
