@@ -28,7 +28,8 @@ class MockPreferencesService implements PreferencesService {
   @override
   Future<bool> getDailyBriefingEnabled() async => false;
   @override
-  Future<TimeOfDay> getDailyBriefingTime() async => const TimeOfDay(hour: 8, minute: 0);
+  Future<TimeOfDay> getDailyBriefingTime() async =>
+      const TimeOfDay(hour: 8, minute: 0);
   @override
   Future<void> saveDailyBriefingTime(TimeOfDay time) async {}
   @override
@@ -39,7 +40,10 @@ class MockPreferencesService implements PreferencesService {
 class TestEventsNotifier extends EventsNotifier {
   final List<Evento> _initial;
   TestEventsNotifier(this._initial)
-      : super(hiveService: HiveService(), notificationService: NotificationService(), loadOnInit: false) {
+      : super(
+            hiveService: HiveService(),
+            notificationService: NotificationService(),
+            loadOnInit: false) {
     state = _initial;
   }
 }
@@ -51,7 +55,8 @@ void main() {
     await HiveService().initialize();
   });
 
-  testWidgets('CalendarScreen renders events correctly', (WidgetTester tester) async {
+  testWidgets('CalendarScreen renders events correctly',
+      (WidgetTester tester) async {
     // Increase screen size to avoid overflow from TableCalendar
     tester.view.physicalSize = const Size(800, 3000); // Reasonable height
     tester.view.devicePixelRatio = 1.0;
@@ -81,6 +86,13 @@ void main() {
           }),
           // Override events
           eventsProvider.overrideWith((ref) => TestEventsNotifier(testEvents)),
+          // Provide pre-grouped events for the test (mocking eventsByDayProvider)
+          eventsByDayProvider.overrideWithValue({
+            DateTime.utc(fixedDate.year, fixedDate.month, fixedDate.day):
+                testEvents,
+            DateTime(fixedDate.year, fixedDate.month, fixedDate.day):
+                testEvents,
+          }),
         ],
         child: const MaterialApp(
           home: CalendarScreen(),
