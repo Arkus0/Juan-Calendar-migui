@@ -1,0 +1,4 @@
+
+## 2024-04-10 - Optimizing TableCalendar eventLoader Bottleneck
+**Learning:** `TableCalendar`'s `eventLoader` is called repeatedly for every day rendered in the grid. Returning `events.where((e) => isSameDay(e.inicio, day)).toList()` inside this callback creates an O(N*M) bottleneck (where N is total events and M is rendered days), causing significant UI stuttering on month swipes as the database grows.
+**Action:** Always pre-group events into a `Map<DateTime, List<Event>>` and perform an O(1) map lookup `eventsByDay[normalizedDay] ?? []` in `eventLoader`. Crucially, when constructing and querying this map, the `DateTime` keys must be normalized to UTC midnight (e.g., `DateTime.utc(year, month, day)`) to ensure stable map keys that accurately match `TableCalendar`'s internal day representation.
