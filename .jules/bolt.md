@@ -1,0 +1,4 @@
+
+## 2024-05-24 - HiveService Recurring Instances Bottleneck
+**Learning:** `HiveService` methods like `getAllEventos` and `getAllTareas` dynamically generate lists of recurring instances on the fly by iterating over all entities. This causes O(N*M) time complexity whenever UI components repeatedly call these methods, leading to severe main-thread UI jank, particularly when switching days or months in Calendar views. Furthermore, caches must be invalidated *before* triggering `await` in asynchronous write operations to prevent `ValueListenableBuilder` or other asynchronous UI re-renders from fetching stale cached data during the tick gap before the write completes.
+**Action:** When working with generated or transformed lists representing database entries, cache the final result in-memory and return it in O(1) time. Invalidate the cache prior to awaiting any writes (`put`, `delete`, `clear`).
