@@ -1,0 +1,3 @@
+## 2025-04-12 - TableCalendar O(N*M) Bottleneck Fix
+**Learning:** Pre-calculating grouped events for a calendar view in a Provider avoids repeatedly calculating the events for each rendered day marker via the `eventLoader` callback. `eventLoader` runs for every single day drawn by TableCalendar (potentially up to 42 times per view), leading to massive unnecessary calculations if filtering is done per day. Grouping them first into a map changes lookup complexity from O(N) filtering per day to an O(1) map lookup.
+**Action:** Always pre-group date-based entities into maps where keys are normalized to UTC midnight, before feeding them into high-frequency renderers like `TableCalendar.eventLoader`.

@@ -13,12 +13,11 @@ class CalendarScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(selectedDateProvider);
-    final events = ref.watch(eventsProvider);
+    final eventsByDay = ref.watch(eventsByDayProvider);
 
     List<Evento> getEventsForDay(DateTime day) {
-      return events.where((event) {
-        return isSameDay(event.inicio, day);
-      }).toList();
+      final normalizedDay = DateTime.utc(day.year, day.month, day.day);
+      return eventsByDay[normalizedDay] ?? const [];
     }
 
     final dayEvents = getEventsForDay(selectedDate);
@@ -34,10 +33,9 @@ class CalendarScreen extends ConsumerWidget {
             locale: 'es',
             eventLoader: getEventsForDay,
             startingDayOfWeek: StartingDayOfWeek.monday,
-            calendarStyle: const CalendarStyle(
-              outsideDaysVisible: false,
-            ),
-            onFormatChanged: (format) => ref.read(calendarFormatProvider.notifier).state = format,
+            calendarStyle: const CalendarStyle(outsideDaysVisible: false),
+            onFormatChanged: (format) =>
+                ref.read(calendarFormatProvider.notifier).state = format,
             onDaySelected: (selectedDay, focusedDay) {
               ref.read(selectedDateProvider.notifier).setDate(selectedDay);
             },
@@ -49,10 +47,17 @@ class CalendarScreen extends ConsumerWidget {
                   children: events.take(4).map((event) {
                     Color color;
                     switch (event.tipo) {
-                      case 'bolo': color = Colors.red; break;
-                      case 'reunion': color = Colors.blue; break;
-                      case 'personal': color = Colors.green; break;
-                      default: color = Colors.grey;
+                      case 'bolo':
+                        color = Colors.red;
+                        break;
+                      case 'reunion':
+                        color = Colors.blue;
+                        break;
+                      case 'personal':
+                        color = Colors.green;
+                        break;
+                      default:
+                        color = Colors.grey;
                     }
                     return Container(
                       margin: const EdgeInsets.symmetric(horizontal: 1.5),
@@ -95,9 +100,7 @@ class CalendarScreen extends ConsumerWidget {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const EventFormScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const EventFormScreen()),
           );
         },
         child: const Icon(Icons.add),
