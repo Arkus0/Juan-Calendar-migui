@@ -1,0 +1,3 @@
+## 2024-04-12 - Improve Touch Target for List Items with Checkboxes
+**Learning:** List items (like `TaskCard`) with checkboxes acting as the primary interactive element should have the entire row be tappable, not just the small checkbox. Additionally, the checkbox needs a descriptive `semanticLabel` indicating the *future* state change for screen readers.
+**Action:** Add an `onTap` handler to the `ListTile` wrapping the checkbox (setting it to `null` if the toggle callback is `null` to avoid false feedback), and explicitly set a `semanticLabel` on the `Checkbox` describing the resulting action in the user's language.
