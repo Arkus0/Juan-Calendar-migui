@@ -1,0 +1,3 @@
+## 2026-04-18 - [Notification Cancellation Performance]
+**Learning:** Sequential `await` loops in operations like notification cancellation (e.g. canceling up to 1000 notifications individually) can cause significant thread blocking and unnecessary UI delays. Using `Future.wait()` to execute these independent async operations concurrently dramatically reduces the total time required.
+**Action:** When performing bulk I/O operations or canceling large groups of notifications, always collect the `Future`s into a list and execute them concurrently with `Future.wait` instead of using sequential `await`.
