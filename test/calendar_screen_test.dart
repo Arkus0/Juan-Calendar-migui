@@ -81,6 +81,22 @@ void main() {
           }),
           // Override events
           eventsProvider.overrideWith((ref) => TestEventsNotifier(testEvents)),
+          // Mock eventsByDayProvider properly for tests since TableCalendar uses it heavily
+          eventsByDayProvider.overrideWith((ref) {
+            final map = <DateTime, List<Evento>>{};
+            for (final event in testEvents) {
+              // En tests, usamos tanto DateTime.utc como DateTime local para evitar problemas con las conversiones de TableCalendar
+              final utcDay = DateTime.utc(event.inicio.year, event.inicio.month, event.inicio.day);
+              final localDay = DateTime(event.inicio.year, event.inicio.month, event.inicio.day);
+
+              if (map[utcDay] == null) map[utcDay] = [];
+              map[utcDay]!.add(event);
+
+              if (map[localDay] == null) map[localDay] = [];
+              if (!map[localDay]!.contains(event)) map[localDay]!.add(event);
+            }
+            return map;
+          }),
         ],
         child: const MaterialApp(
           home: CalendarScreen(),
