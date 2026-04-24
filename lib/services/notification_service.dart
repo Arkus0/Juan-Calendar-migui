@@ -30,7 +30,9 @@ class NotificationService {
     tz.setLocalLocation(tz.getLocation('Europe/Madrid')); // España
 
     // Configuración Android
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
 
     // Configuración iOS
     const iosSettings = DarwinInitializationSettings(
@@ -95,22 +97,26 @@ class NotificationService {
 
     await _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(boloChannel);
 
     await _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(tareaChannel);
 
     await _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(eventoChannel);
 
     await _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(briefingChannel);
   }
 
@@ -126,8 +132,10 @@ class NotificationService {
 
   /// Solicita permisos de notificación (principalmente para iOS)
   Future<bool> requestPermissions() async {
-    final iosImplementation = _notifications.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
+    final iosImplementation = _notifications
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
 
     final granted = await iosImplementation?.requestPermissions(
       alert: true,
@@ -149,11 +157,14 @@ class NotificationService {
     // 🔥 NUEVA LÓGICA: Verificar si el evento tiene recurrencia
     List<Evento> eventInstances;
 
-    if (evento.recurrence != null && evento.recurrence!.type != RecurrenceType.none) {
+    if (evento.recurrence != null &&
+        evento.recurrence!.type != RecurrenceType.none) {
       // Evento recurrente: generar todas las instancias
       eventInstances = evento.generateRecurringInstances();
       debugPrint('📅 Evento recurrente detectado: ${evento.titulo}');
-      debugPrint('   Programando notificaciones para ${eventInstances.length} instancias');
+      debugPrint(
+        '   Programando notificaciones para ${eventInstances.length} instancias',
+      );
     } else {
       // Evento único: usar solo este evento
       eventInstances = [evento];
@@ -161,7 +172,11 @@ class NotificationService {
 
     // Programar notificaciones para cada instancia
     int totalScheduled = 0;
-    for (var instanceIndex = 0; instanceIndex < eventInstances.length; instanceIndex++) {
+    for (
+      var instanceIndex = 0;
+      instanceIndex < eventInstances.length;
+      instanceIndex++
+    ) {
       final instance = eventInstances[instanceIndex];
 
       // Si la instancia ya pasó, no programar notificaciones
@@ -170,9 +185,15 @@ class NotificationService {
       }
 
       // Programar cada recordatorio para esta instancia
-      for (var reminderIndex = 0; reminderIndex < instance.reminders.length; reminderIndex++) {
+      for (
+        var reminderIndex = 0;
+        reminderIndex < instance.reminders.length;
+        reminderIndex++
+      ) {
         final reminder = instance.reminders[reminderIndex];
-        final notificationTime = instance.inicio.subtract(Duration(minutes: reminder));
+        final notificationTime = instance.inicio.subtract(
+          Duration(minutes: reminder),
+        );
 
         // Solo programar si la notificación es futura
         if (notificationTime.isAfter(DateTime.now())) {
@@ -217,7 +238,9 @@ class NotificationService {
       }
     }
 
-    debugPrint('✅ Programadas $totalScheduled notificaciones para "${evento.titulo}"');
+    debugPrint(
+      '✅ Programadas $totalScheduled notificaciones para "${evento.titulo}"',
+    );
   }
 
   /// Programa notificaciones para una tarea
@@ -236,11 +259,14 @@ class NotificationService {
     // 🔥 NUEVA LÓGICA: Verificar si la tarea tiene recurrencia
     List<Tarea> taskInstances;
 
-    if (tarea.recurrence != null && tarea.recurrence!.type != RecurrenceType.none) {
+    if (tarea.recurrence != null &&
+        tarea.recurrence!.type != RecurrenceType.none) {
       // Tarea recurrente: generar todas las instancias
       taskInstances = tarea.generateRecurringInstances();
       debugPrint('🔄 Tarea recurrente detectada: ${tarea.descripcion}');
-      debugPrint('   Programando notificaciones para ${taskInstances.length} instancias');
+      debugPrint(
+        '   Programando notificaciones para ${taskInstances.length} instancias',
+      );
     } else {
       // Tarea única: usar solo esta tarea
       taskInstances = [tarea];
@@ -248,7 +274,11 @@ class NotificationService {
 
     // Programar notificaciones para cada instancia
     int totalScheduled = 0;
-    for (var instanceIndex = 0; instanceIndex < taskInstances.length; instanceIndex++) {
+    for (
+      var instanceIndex = 0;
+      instanceIndex < taskInstances.length;
+      instanceIndex++
+    ) {
       final instance = taskInstances[instanceIndex];
 
       // Si la instancia ya pasó, no programar
@@ -257,9 +287,15 @@ class NotificationService {
       }
 
       // Programar cada recordatorio para esta instancia
-      for (var reminderIndex = 0; reminderIndex < instance.reminders.length; reminderIndex++) {
+      for (
+        var reminderIndex = 0;
+        reminderIndex < instance.reminders.length;
+        reminderIndex++
+      ) {
         final reminder = instance.reminders[reminderIndex];
-        final notificationTime = instance.fechaCompleta.subtract(Duration(minutes: reminder));
+        final notificationTime = instance.fechaCompleta.subtract(
+          Duration(minutes: reminder),
+        );
 
         // Solo programar si la notificación es futura
         if (notificationTime.isAfter(DateTime.now())) {
@@ -284,7 +320,9 @@ class NotificationService {
       }
     }
 
-    debugPrint('✅ Programadas $totalScheduled notificaciones para tarea "${tarea.descripcion}"');
+    debugPrint(
+      '✅ Programadas $totalScheduled notificaciones para tarea "${tarea.descripcion}"',
+    );
   }
 
   /// Programa una notificación individual
@@ -310,8 +348,8 @@ class NotificationService {
             channelId == 'bolo_channel'
                 ? 'Bolos y Conciertos'
                 : channelId == 'tarea_channel'
-                    ? 'Tareas'
-                    : 'Eventos',
+                ? 'Tareas'
+                : 'Eventos',
             channelDescription: 'Recordatorios',
             importance: Importance.high,
             priority: Priority.high,
@@ -331,7 +369,9 @@ class NotificationService {
     } on PlatformException catch (e) {
       // Fallback: if exact alarms aren't permitted, schedule inexact to avoid crashing
       if (e.code == 'exact_alarms_not_permitted') {
-        debugPrint('Exact alarms not permitted, scheduling inexact fallback for notification $id');
+        debugPrint(
+          'Exact alarms not permitted, scheduling inexact fallback for notification $id',
+        );
         await _notifications.zonedSchedule(
           id,
           title,
@@ -343,8 +383,8 @@ class NotificationService {
               channelId == 'bolo_channel'
                   ? 'Bolos y Conciertos'
                   : channelId == 'tarea_channel'
-                      ? 'Tareas'
-                      : 'Eventos',
+                  ? 'Tareas'
+                  : 'Eventos',
               channelDescription: 'Recordatorios',
               importance: Importance.high,
               priority: Priority.high,
@@ -372,6 +412,9 @@ class NotificationService {
   Future<void> cancelEventNotifications(String eventId) async {
     // Cancelar notificaciones de hasta 100 instancias con hasta 10 recordatorios cada una
     // (100 instancias * 10 recordatorios = 1000 notificaciones posibles)
+    // ⚡ Bolt: Usamos Future.wait para enviar las cancelaciones de manera concurrente.
+    // Los awaits secuenciales bloqueaban el hilo principal tomando tiempo O(N).
+    final futures = <Future<void>>[];
     for (var instanceIndex = 0; instanceIndex < 100; instanceIndex++) {
       for (var reminderIndex = 0; reminderIndex < 10; reminderIndex++) {
         final notificationId = _getRecurringEventNotificationId(
@@ -379,15 +422,19 @@ class NotificationService {
           instanceIndex,
           reminderIndex,
         );
-        await _notifications.cancel(notificationId);
+        futures.add(_notifications.cancel(notificationId));
       }
     }
+    await Future.wait(futures);
   }
 
   /// Cancela todas las notificaciones de una tarea (incluyendo instancias recurrentes)
   /// 🔥 MEJORADO: Ahora cancela notificaciones de todas las instancias
   Future<void> cancelTaskNotifications(String taskId) async {
     // Cancelar notificaciones de hasta 100 instancias con hasta 10 recordatorios cada una
+    // ⚡ Bolt: Usamos Future.wait para enviar las cancelaciones de manera concurrente.
+    // Los awaits secuenciales bloqueaban el hilo principal tomando tiempo O(N).
+    final futures = <Future<void>>[];
     for (var instanceIndex = 0; instanceIndex < 100; instanceIndex++) {
       for (var reminderIndex = 0; reminderIndex < 10; reminderIndex++) {
         final notificationId = _getRecurringTaskNotificationId(
@@ -395,9 +442,10 @@ class NotificationService {
           instanceIndex,
           reminderIndex,
         );
-        await _notifications.cancel(notificationId);
+        futures.add(_notifications.cancel(notificationId));
       }
     }
+    await Future.wait(futures);
   }
 
   /// Cancela todas las notificaciones
@@ -525,7 +573,9 @@ class NotificationService {
       );
     } on PlatformException catch (e) {
       if (e.code == 'exact_alarms_not_permitted') {
-        debugPrint('Exact alarms not permitted, scheduling inexact fallback for briefing');
+        debugPrint(
+          'Exact alarms not permitted, scheduling inexact fallback for briefing',
+        );
         await _notifications.zonedSchedule(
           99999,
           '📅 Briefing Matutino',
@@ -557,7 +607,9 @@ class NotificationService {
       }
     }
 
-    debugPrint('✅ Briefing Matutino programado para las ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}');
+    debugPrint(
+      '✅ Briefing Matutino programado para las ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+    );
   }
 
   /// Cancela el Briefing Matutino
