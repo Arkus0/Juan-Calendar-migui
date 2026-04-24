@@ -1,0 +1,3 @@
+## 2024-04-24 - Improve Task Card Accessibility
+**Learning:** When a Checkbox is placed in the `leading` position of a `ListTile` acting as a task card, it can create a very small touch target for mobile users and lacks context for screen readers.
+**Action:** Always make the entire `ListTile` tappable by adding an `onTap` handler that toggles the checkbox, conditionally assigning `null` when the checkbox should be disabled to prevent false ink splashes. Furthermore, ensure the `Checkbox` has a dynamic `semanticLabel` that announces the future state change (e.g. "Marcar 'Tarea' como completada").
