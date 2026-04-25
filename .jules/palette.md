@@ -1,0 +1,3 @@
+## 2024-05-18 - Increase touch target for interactive lists
+**Learning:** Icon-only interactive elements inside structural layouts (like Checkbox in ListTile) have small touch targets and lack context for screen readers. Making the parent structure tappable and explicitly describing state transitions via semantic labels drastically improves both accessibility and touch usability on mobile devices.
+**Action:** Always make list items fully tappable by passing the primary action to `onTap` on the container, and ensure interactive state controls announce both their identity and future state change (e.g., "Mark [Item] as [NewState]") using `semanticLabel`.
