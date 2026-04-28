@@ -1,0 +1,3 @@
+## 2024-05-18 - [Tappable Task Cards]
+**Learning:** When a checkbox acts as the primary interactive element in a list item, users expect the entire list item to be tappable, not just the small checkbox. Additionally, placing checkboxes in structural positions requires explicit dynamic semantic labels to properly announce the future state change to screen readers.
+**Action:** Added `onTap` to the parent `ListTile` of `TaskCard` to significantly improve touch targets for mobile users. Assigned `null` to `onTap` if the toggle callback is `null` to disable correctly. Added `semanticLabel` to the `Checkbox` that dynamically announces both the item's identity and the resulting state change (e.g., "Marcar 'Tarea' como completada").
