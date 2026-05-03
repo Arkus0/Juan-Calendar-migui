@@ -372,6 +372,7 @@ class NotificationService {
   Future<void> cancelEventNotifications(String eventId) async {
     // Cancelar notificaciones de hasta 100 instancias con hasta 10 recordatorios cada una
     // (100 instancias * 10 recordatorios = 1000 notificaciones posibles)
+    final futures = <Future<void>>[];
     for (var instanceIndex = 0; instanceIndex < 100; instanceIndex++) {
       for (var reminderIndex = 0; reminderIndex < 10; reminderIndex++) {
         final notificationId = _getRecurringEventNotificationId(
@@ -379,15 +380,17 @@ class NotificationService {
           instanceIndex,
           reminderIndex,
         );
-        await _notifications.cancel(notificationId);
+        futures.add(_notifications.cancel(notificationId));
       }
     }
+    await Future.wait(futures);
   }
 
   /// Cancela todas las notificaciones de una tarea (incluyendo instancias recurrentes)
   /// 🔥 MEJORADO: Ahora cancela notificaciones de todas las instancias
   Future<void> cancelTaskNotifications(String taskId) async {
     // Cancelar notificaciones de hasta 100 instancias con hasta 10 recordatorios cada una
+    final futures = <Future<void>>[];
     for (var instanceIndex = 0; instanceIndex < 100; instanceIndex++) {
       for (var reminderIndex = 0; reminderIndex < 10; reminderIndex++) {
         final notificationId = _getRecurringTaskNotificationId(
@@ -395,9 +398,10 @@ class NotificationService {
           instanceIndex,
           reminderIndex,
         );
-        await _notifications.cancel(notificationId);
+        futures.add(_notifications.cancel(notificationId));
       }
     }
+    await Future.wait(futures);
   }
 
   /// Cancela todas las notificaciones
