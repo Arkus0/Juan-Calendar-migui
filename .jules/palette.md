@@ -1,0 +1,3 @@
+## YYYY-MM-DD - [Expand Touch Targets for List Items with Checkboxes]
+**Learning:** When a `Checkbox` acts as the primary interactive element in a list item (`ListTile`), users naturally expect to be able to tap the entire row. Also, placing a `Checkbox` in structural positions (like `leading` in a `ListTile`) requires a descriptive `semanticLabel` that announces the item's identity and its future state change for correct screen reader association.
+**Action:** Always make the entire `ListTile` tappable by adding an `onTap` handler that toggles the state, and conditionally assign `null` to `onTap` if the toggle callback is `null`. Always include a descriptive `semanticLabel` for the Checkbox.
