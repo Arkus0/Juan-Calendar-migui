@@ -160,7 +160,10 @@ class NotificationService {
     }
 
     // Programar notificaciones para cada instancia
+    // 🔥 MEJORADO: Usar Future.wait para evitar bloquear el hilo principal durante múltiples llamadas al canal nativo (O(N))
     int totalScheduled = 0;
+    final List<Future<void>> futures = [];
+
     for (var instanceIndex = 0; instanceIndex < eventInstances.length; instanceIndex++) {
       final instance = eventInstances[instanceIndex];
 
@@ -203,18 +206,23 @@ class NotificationService {
             body = instance.titulo;
           }
 
-          await _scheduleNotification(
+          futures.add(_scheduleNotification(
             id: notificationId,
             title: title,
             body: body,
             scheduledDate: notificationTime,
             channelId: instance.isBolo ? 'bolo_channel' : 'evento_channel',
             payload: 'evento:${evento.id}:$instanceIndex',
-          );
+          ));
 
           totalScheduled++;
         }
       }
+    }
+
+    // Esperar todas las programaciones concurrentemente
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
     }
 
     debugPrint('✅ Programadas $totalScheduled notificaciones para "${evento.titulo}"');
@@ -247,7 +255,10 @@ class NotificationService {
     }
 
     // Programar notificaciones para cada instancia
+    // 🔥 MEJORADO: Usar Future.wait para evitar bloquear el hilo principal durante múltiples llamadas al canal nativo (O(N))
     int totalScheduled = 0;
+    final List<Future<void>> futures = [];
+
     for (var instanceIndex = 0; instanceIndex < taskInstances.length; instanceIndex++) {
       final instance = taskInstances[instanceIndex];
 
@@ -270,18 +281,23 @@ class NotificationService {
             reminderIndex,
           );
 
-          await _scheduleNotification(
+          futures.add(_scheduleNotification(
             id: notificationId,
             title: '✅ No olvides:',
             body: instance.descripcion,
             scheduledDate: notificationTime,
             channelId: 'tarea_channel',
             payload: 'tarea:${tarea.id}:$instanceIndex',
-          );
+          ));
 
           totalScheduled++;
         }
       }
+    }
+
+    // Esperar todas las programaciones concurrentemente
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
     }
 
     debugPrint('✅ Programadas $totalScheduled notificaciones para tarea "${tarea.descripcion}"');
@@ -368,10 +384,12 @@ class NotificationService {
   }
 
   /// Cancela todas las notificaciones de un evento (incluyendo instancias recurrentes)
-  /// 🔥 MEJORADO: Ahora cancela notificaciones de todas las instancias
+  /// 🔥 MEJORADO: Ahora cancela notificaciones de todas las instancias y usa Future.wait
   Future<void> cancelEventNotifications(String eventId) async {
     // Cancelar notificaciones de hasta 100 instancias con hasta 10 recordatorios cada una
     // (100 instancias * 10 recordatorios = 1000 notificaciones posibles)
+    final List<Future<void>> futures = [];
+
     for (var instanceIndex = 0; instanceIndex < 100; instanceIndex++) {
       for (var reminderIndex = 0; reminderIndex < 10; reminderIndex++) {
         final notificationId = _getRecurringEventNotificationId(
@@ -379,15 +397,22 @@ class NotificationService {
           instanceIndex,
           reminderIndex,
         );
-        await _notifications.cancel(notificationId);
+        futures.add(_notifications.cancel(notificationId));
       }
+    }
+
+    // Esperar todas las cancelaciones concurrentemente para no bloquear el hilo principal (O(N) nativo)
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
     }
   }
 
   /// Cancela todas las notificaciones de una tarea (incluyendo instancias recurrentes)
-  /// 🔥 MEJORADO: Ahora cancela notificaciones de todas las instancias
+  /// 🔥 MEJORADO: Ahora cancela notificaciones de todas las instancias y usa Future.wait
   Future<void> cancelTaskNotifications(String taskId) async {
     // Cancelar notificaciones de hasta 100 instancias con hasta 10 recordatorios cada una
+    final List<Future<void>> futures = [];
+
     for (var instanceIndex = 0; instanceIndex < 100; instanceIndex++) {
       for (var reminderIndex = 0; reminderIndex < 10; reminderIndex++) {
         final notificationId = _getRecurringTaskNotificationId(
@@ -395,8 +420,13 @@ class NotificationService {
           instanceIndex,
           reminderIndex,
         );
-        await _notifications.cancel(notificationId);
+        futures.add(_notifications.cancel(notificationId));
       }
+    }
+
+    // Esperar todas las cancelaciones concurrentemente para no bloquear el hilo principal (O(N) nativo)
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
     }
   }
 
