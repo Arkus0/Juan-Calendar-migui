@@ -84,7 +84,9 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    // ⚡ Bolt Optimization: Use List.unmodifiable to cache and prevent downstream UI components
+    // from accidentally mutating the shared list of generated recurring instances.
+    return List.unmodifiable(allInstances);
   }
 
   /// Obtiene un evento por ID
@@ -127,7 +129,9 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    // ⚡ Bolt Optimization: Use List.unmodifiable to cache and prevent downstream UI components
+    // from accidentally mutating the shared list of generated recurring instances.
+    return List.unmodifiable(allInstances);
   }
 
   /// Obtiene una tarea por ID
