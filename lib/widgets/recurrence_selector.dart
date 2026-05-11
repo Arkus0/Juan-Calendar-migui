@@ -100,7 +100,8 @@ class _RecurrenceDialogState extends State<_RecurrenceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Frecuencia:', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('Frecuencia:',
+                style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             _buildTypeSelector(),
             if (_type != RecurrenceType.none) ...[
