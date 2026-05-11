@@ -1,0 +1,3 @@
+## 2024-06-03 - Cache on-the-fly instance generation
+**Learning:** When retrieving records (like eventos or tareas) that dynamically generate multiple recurrent instances using `generateRecurringInstances()` upon every fetch, it can severely block the UI and slow down retrieval when items scale.
+**Action:** Implement an in-memory cache variable inside the service (e.g. `List<Evento>? _cachedEventos`). Assign it after generating the instances once, making sure to wrap it in `List.unmodifiable(...)` so downstream code doesn't mutate it. Invalidate the cache by setting it to `null` on any create, update, or delete operation on the underlying local database.
