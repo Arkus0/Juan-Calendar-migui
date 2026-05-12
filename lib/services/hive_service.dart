@@ -66,6 +66,12 @@ class HiveService {
 
   // ======== EVENTOS ========
 
+  /// Guarda múltiples eventos a la vez
+  Future<void> saveEventos(List<Evento> eventos) async {
+    final Map<String, Evento> map = {for (var e in eventos) e.id: e};
+    await eventosBoxInstance.putAll(map);
+  }
+
   /// Guarda o actualiza un evento
   Future<void> saveEvento(Evento evento) async {
     await eventosBoxInstance.put(evento.id, evento);
@@ -108,6 +114,12 @@ class HiveService {
   }
 
   // ======== TAREAS ========
+
+  /// Guarda múltiples tareas a la vez
+  Future<void> saveTareas(List<Tarea> tareas) async {
+    final Map<String, Tarea> map = {for (var t in tareas) t.id: t};
+    await tareasBoxInstance.putAll(map);
+  }
 
   /// Guarda o actualiza una tarea
   Future<void> saveTarea(Tarea tarea) async {
@@ -156,7 +168,9 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha.isAfter(
+            startOfWeek.subtract(const Duration(days: 1)),
+          ) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -170,6 +184,12 @@ class HiveService {
   }
 
   // ======== CONTACTOS ========
+
+  /// Guarda múltiples contactos a la vez
+  Future<void> saveContactos(List<Contacto> contactos) async {
+    final Map<String, Contacto> map = {for (var c in contactos) c.id: c};
+    await contactosBoxInstance.putAll(map);
+  }
 
   /// Guarda o actualiza un contacto
   Future<void> saveContacto(Contacto contacto) async {
@@ -227,10 +247,6 @@ class HiveService {
           (contacto.email?.toLowerCase().contains(lowercaseQuery) ?? false);
     }).toList();
 
-    return {
-      'eventos': eventos,
-      'tareas': tareas,
-      'contactos': contactos,
-    };
+    return {'eventos': eventos, 'tareas': tareas, 'contactos': contactos};
   }
 }
