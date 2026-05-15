@@ -15,6 +15,8 @@ class HiveService {
   static const String contactosBox = 'contactos';
 
   bool _initialized = false;
+  List<Evento>? _cachedAllEventos;
+  List<Tarea>? _cachedAllTareas;
 
   /// Inicializa Hive y registra adapters
   Future<void> initialize() async {
@@ -69,13 +71,19 @@ class HiveService {
   /// Guarda o actualiza un evento
   Future<void> saveEvento(Evento evento) async {
     await eventosBoxInstance.put(evento.id, evento);
+    _cachedAllEventos = null;
   }
 
   /// Obtiene todos los eventos (incluyendo instancias recurrentes generadas)
   List<Evento> getAllEventos() {
+    if (_cachedAllEventos != null) return _cachedAllEventos!;
+
     final eventos = eventosBoxInstance.values.toList();
     final allInstances = <Evento>[];
 
+    // ⚡ Bolt: Cache generated recurring instances to prevent expensive recalculations
+    // and object allocations on every call to getAllEventos(), which is frequently
+    // called by Riverpod providers and UI lists.
     for (var evento in eventos) {
       // Solo procesar eventos padre (no instancias)
       if (!evento.isRecurringInstance) {
@@ -84,7 +92,8 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    _cachedAllEventos = List.unmodifiable(allInstances);
+    return _cachedAllEventos!;
   }
 
   /// Obtiene un evento por ID
@@ -95,6 +104,7 @@ class HiveService {
   /// Elimina un evento
   Future<void> deleteEvento(String id) async {
     await eventosBoxInstance.delete(id);
+    _cachedAllEventos = null;
   }
 
   /// Obtiene eventos de un día específico
@@ -112,13 +122,18 @@ class HiveService {
   /// Guarda o actualiza una tarea
   Future<void> saveTarea(Tarea tarea) async {
     await tareasBoxInstance.put(tarea.id, tarea);
+    _cachedAllTareas = null;
   }
 
   /// Obtiene todas las tareas (incluyendo instancias recurrentes generadas)
   List<Tarea> getAllTareas() {
+    if (_cachedAllTareas != null) return _cachedAllTareas!;
+
     final tareas = tareasBoxInstance.values.toList();
     final allInstances = <Tarea>[];
 
+    // ⚡ Bolt: Cache generated recurring instances to prevent expensive recalculations
+    // and object allocations on every call to getAllTareas().
     for (var tarea in tareas) {
       // Solo procesar tareas padre (no instancias)
       if (!tarea.isRecurringInstance) {
@@ -127,7 +142,8 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    _cachedAllTareas = List.unmodifiable(allInstances);
+    return _cachedAllTareas!;
   }
 
   /// Obtiene una tarea por ID
@@ -138,6 +154,7 @@ class HiveService {
   /// Elimina una tarea
   Future<void> deleteTarea(String id) async {
     await tareasBoxInstance.delete(id);
+    _cachedAllTareas = null;
   }
 
   /// Obtiene tareas de un día específico
@@ -156,7 +173,8 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha
+              .isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -198,6 +216,8 @@ class HiveService {
     await eventosBoxInstance.clear();
     await tareasBoxInstance.clear();
     await contactosBoxInstance.clear();
+    _cachedAllEventos = null;
+    _cachedAllTareas = null;
   }
 
   /// Cierra todas las cajas
