@@ -37,7 +37,7 @@ class EventCard extends StatelessWidget {
     final hasNotes = evento.notas != null && evento.notas!.isNotEmpty;
     // 🔥 NUEVO: Verificar si es recurrente
     final isRecurring = evento.recurrence != null &&
-                       evento.recurrence!.type != RecurrenceType.none;
+        evento.recurrence!.type != RecurrenceType.none;
 
     return Card(
       elevation: 2,
