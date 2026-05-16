@@ -24,11 +24,16 @@ class _ProposalDialogState extends State<ProposalDialog> {
 
   void _analyzeText() {
     final lower = widget.text.toLowerCase();
-    if (lower.contains('bolo') || lower.contains('concierto') || lower.contains('actuación') || lower.contains('sala')) {
+    if (lower.contains('bolo') ||
+        lower.contains('concierto') ||
+        lower.contains('actuación') ||
+        lower.contains('sala')) {
       _selectedType = 'bolo';
     } else if (lower.contains('reunión') || lower.contains('cita')) {
       _selectedType = 'reunion';
-    } else if (lower.contains('personal') || lower.contains('cena') || lower.contains('comida')) {
+    } else if (lower.contains('personal') ||
+        lower.contains('cena') ||
+        lower.contains('comida')) {
       _selectedType = 'personal';
     } else {
       _selectedType = 'tarea';
@@ -53,15 +58,18 @@ class _ProposalDialogState extends State<ProposalDialog> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Crear como:', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('Crear como:',
+                style: TextStyle(fontWeight: FontWeight.bold)),
             DropdownButton<String>(
               isExpanded: true,
               value: _selectedType,
               items: const [
                 DropdownMenuItem(value: 'tarea', child: Text('Tarea / Nota')),
                 DropdownMenuItem(value: 'bolo', child: Text('Evento: Bolo')),
-                DropdownMenuItem(value: 'reunion', child: Text('Evento: Reunión')),
-                DropdownMenuItem(value: 'personal', child: Text('Evento: Personal')),
+                DropdownMenuItem(
+                    value: 'reunion', child: Text('Evento: Reunión')),
+                DropdownMenuItem(
+                    value: 'personal', child: Text('Evento: Personal')),
               ],
               onChanged: (v) => setState(() => _selectedType = v!),
             ),
