@@ -1,0 +1,3 @@
+## 2024-05-17 - Task Checkbox Semantic Label
+**Learning:** Flutter's Checkbox widget does not automatically generate semantic labels that dynamically update based on the toggle state (e.g. telling a screen reader that checking a pending item will mark it "completed", and unchecking will mark it "pending").
+**Action:** When creating a Checkbox for task completion, add a `semanticLabel` property that explicitly describes the *future* resulting state change upon interaction (e.g. 'Marcar [item] como completada' vs 'Marcar [item] como pendiente'). Also assign `onTap: onToggle != null ? () => onToggle!(!tarea.completada) : null` to the surrounding `ListTile` so the whole row is clickable, and assigning `null` prevents false interactive feedback for disabled elements.
