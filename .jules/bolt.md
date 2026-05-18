@@ -1,0 +1,3 @@
+## 2025-05-18 - Avoid regenerating recurring instances on every HiveService read
+**Learning:** `HiveService.getAllEventos()` and `HiveService.getAllTareas()` iterate over all values and call `generateRecurringInstances()` on every recurring event/task. These methods are called frequently (e.g., when querying by date, week, month, or global search). This causes excessive recalculation and object creation on every query.
+**Action:** Cache the resulting generated list in memory (`List.unmodifiable(...)`) and invalidate the cache whenever a write operation (`put`, `delete`, `clear`) occurs on the respective box.
