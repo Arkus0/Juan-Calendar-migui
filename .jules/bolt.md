@@ -1,0 +1,3 @@
+## 2024-05-19 - Cache generated recurrence instances in HiveService
+**Learning:** `HiveService.getAllEventos()` and `HiveService.getAllTareas()` regenerate all recurrence instances every time they are called. With a daily event for a year, one parent generates 365 instances. Doing this continuously causes heavy CPU load and UI jank because `getAllEventos` traverses the entire database and re-computes all dates for every recurring event.
+**Action:** Implement memory caching for generated collections (`_cachedEventos`, `_cachedTareas`) inside `HiveService`, returning the cache when populated, and only invalidate it when items are saved or deleted.
