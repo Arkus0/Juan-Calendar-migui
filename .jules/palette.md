@@ -1,0 +1,3 @@
+## 2024-05-24 - Larger touch targets for list item checkboxes
+**Learning:** For lists containing checkboxes, making the entire `ListTile` tappable provides a significantly larger touch target, improving usability. Additionally, dynamic `semanticLabel`s that predict the resulting state ('Marcar como completada' instead of just 'Completada') offer much clearer context to screen reader users.
+**Action:** When a checkbox is the primary action in a list item, bind the `ListTile`'s `onTap` to the checkbox's toggle function (handling null cases) and add a dynamic `semanticLabel` describing the *future* state change.
