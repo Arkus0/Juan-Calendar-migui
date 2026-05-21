@@ -37,7 +37,8 @@ class CalendarScreen extends ConsumerWidget {
             calendarStyle: const CalendarStyle(
               outsideDaysVisible: false,
             ),
-            onFormatChanged: (format) => ref.read(calendarFormatProvider.notifier).state = format,
+            onFormatChanged: (format) =>
+                ref.read(calendarFormatProvider.notifier).state = format,
             onDaySelected: (selectedDay, focusedDay) {
               ref.read(selectedDateProvider.notifier).setDate(selectedDay);
             },
@@ -49,10 +50,17 @@ class CalendarScreen extends ConsumerWidget {
                   children: events.take(4).map((event) {
                     Color color;
                     switch (event.tipo) {
-                      case 'bolo': color = Colors.red; break;
-                      case 'reunion': color = Colors.blue; break;
-                      case 'personal': color = Colors.green; break;
-                      default: color = Colors.grey;
+                      case 'bolo':
+                        color = Colors.red;
+                        break;
+                      case 'reunion':
+                        color = Colors.blue;
+                        break;
+                      case 'personal':
+                        color = Colors.green;
+                        break;
+                      default:
+                        color = Colors.grey;
                     }
                     return Container(
                       margin: const EdgeInsets.symmetric(horizontal: 1.5),
