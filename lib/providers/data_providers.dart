@@ -62,8 +62,10 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
         lugar: 'Sala X, Sevilla',
         notas: 'Llevar guitarra acústica extra. Setlist: Rock español clásico.',
         cache: 500.0,
-        setlist: '1. Entre dos tierras\n2. La chispa adecuada\n3. Maldito duende\n4. Por la cara\n5. Se acabó',
-        rider: 'Rider técnico:\n- 2 micrófonos SM58\n- Amplificador Fender\n- Monitor de retorno\n\nHospitalidad:\n- 6 cervezas\n- Agua y refrescos\n- Bocadillos',
+        setlist:
+            '1. Entre dos tierras\n2. La chispa adecuada\n3. Maldito duende\n4. Por la cara\n5. Se acabó',
+        rider:
+            'Rider técnico:\n- 2 micrófonos SM58\n- Amplificador Fender\n- Monitor de retorno\n\nHospitalidad:\n- 6 cervezas\n- Agua y refrescos\n- Bocadillos',
         reminders: [60, 1440], // 1 hora y 1 día antes
       ),
       Evento(
@@ -73,7 +75,8 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
         inicio: now.add(const Duration(days: 1, hours: 10)),
         fin: now.add(const Duration(days: 1, hours: 12)),
         lugar: 'Cafetería Central, Calle Sierpes 15, Sevilla',
-        notas: 'Discutir nuevos contratos y fechas de conciertos para el verano.',
+        notas:
+            'Discutir nuevos contratos y fechas de conciertos para el verano.',
         reminders: [30, 120], // 30 min y 2 horas antes
       ),
       Evento(
@@ -112,8 +115,8 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
       ),
     ];
 
+    await _hiveService.saveEventos(dummyEventos);
     for (var evento in dummyEventos) {
-      await _hiveService.saveEvento(evento);
       await _notificationService.scheduleEventNotifications(evento);
     }
 
@@ -144,7 +147,8 @@ class EventsNotifier extends StateNotifier<List<Evento>> {
 }
 
 /// 🔥 REFACTORIZADO: Provider con inyección de dependencias
-final eventsProvider = StateNotifierProvider<EventsNotifier, List<Evento>>((ref) {
+final eventsProvider =
+    StateNotifierProvider<EventsNotifier, List<Evento>>((ref) {
   // Obtener servicios del contenedor de Riverpod
   final hiveService = ref.watch(hiveServiceProvider);
   final notificationService = ref.watch(notificationServiceProvider);
@@ -231,8 +235,8 @@ class TasksNotifier extends StateNotifier<List<Tarea>> {
       ),
     ];
 
+    await _hiveService.saveTareas(dummyTareas);
     for (var tarea in dummyTareas) {
-      await _hiveService.saveTarea(tarea);
       await _notificationService.scheduleTaskNotifications(tarea);
     }
 
@@ -351,9 +355,7 @@ class ContactsNotifier extends StateNotifier<List<Contacto>> {
       ),
     ];
 
-    for (var contacto in dummyContactos) {
-      await _hiveService.saveContacto(contacto);
-    }
+    await _hiveService.saveContactos(dummyContactos);
 
     state = _hiveService.getAllContactos();
   }
@@ -379,7 +381,8 @@ class ContactsNotifier extends StateNotifier<List<Contacto>> {
 }
 
 /// 🔥 REFACTORIZADO: Provider con inyección de dependencias
-final contactsProvider = StateNotifierProvider<ContactsNotifier, List<Contacto>>((ref) {
+final contactsProvider =
+    StateNotifierProvider<ContactsNotifier, List<Contacto>>((ref) {
   // Obtener servicio del contenedor de Riverpod
   final hiveService = ref.watch(hiveServiceProvider);
 
