@@ -71,6 +71,12 @@ class HiveService {
     await eventosBoxInstance.put(evento.id, evento);
   }
 
+  /// Guarda múltiples eventos
+  Future<void> saveEventos(List<Evento> eventos) async {
+    final map = {for (var e in eventos) e.id: e};
+    await eventosBoxInstance.putAll(map);
+  }
+
   /// Obtiene todos los eventos (incluyendo instancias recurrentes generadas)
   List<Evento> getAllEventos() {
     final eventos = eventosBoxInstance.values.toList();
@@ -112,6 +118,12 @@ class HiveService {
   /// Guarda o actualiza una tarea
   Future<void> saveTarea(Tarea tarea) async {
     await tareasBoxInstance.put(tarea.id, tarea);
+  }
+
+  /// Guarda múltiples tareas
+  Future<void> saveTareas(List<Tarea> tareas) async {
+    final map = {for (var t in tareas) t.id: t};
+    await tareasBoxInstance.putAll(map);
   }
 
   /// Obtiene todas las tareas (incluyendo instancias recurrentes generadas)
@@ -156,7 +168,8 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha
+              .isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -174,6 +187,12 @@ class HiveService {
   /// Guarda o actualiza un contacto
   Future<void> saveContacto(Contacto contacto) async {
     await contactosBoxInstance.put(contacto.id, contacto);
+  }
+
+  /// Guarda múltiples contactos
+  Future<void> saveContactos(List<Contacto> contactos) async {
+    final map = {for (var c in contactos) c.id: c};
+    await contactosBoxInstance.putAll(map);
   }
 
   /// Obtiene todos los contactos
