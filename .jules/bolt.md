@@ -1,0 +1,3 @@
+## 2024-05-24 - HiveService Recurrent Events Generation Overhead
+**Learning:** In `HiveService`, caching raw Hive `toList()` queries is discouraged as Hive boxes are already in-memory. However, iterating through and generating recurrent instances (e.g. `evento.generateRecurringInstances()`) on every `getAllEventos()` or `getAllTareas()` call creates significant processing overhead when watched by Riverpod providers.
+**Action:** Implement memory-caching of the *processed* lists (`_cachedEventos`, `_cachedTareas`) that include generated instances, and introduce a `_invalidateCache()` method that is explicitly called during any mutation operations (save, delete, clear).
