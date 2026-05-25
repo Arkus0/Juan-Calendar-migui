@@ -16,6 +16,9 @@ class TaskCard extends StatelessWidget {
         leading: Checkbox(
           value: tarea.completada,
           onChanged: onToggle,
+          semanticLabel: tarea.completada
+              ? 'Marcar ${tarea.descripcion} como pendiente'
+              : 'Marcar ${tarea.descripcion} como completada',
         ),
         title: Text(
           tarea.descripcion,
