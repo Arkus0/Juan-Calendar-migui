@@ -1,0 +1,4 @@
+
+## 2026-05-26 - Cache Hive generated instances
+**Learning:** Raw Hive `.values.toList()` queries like `getAllEventos()` are already in-memory with negligible overhead, so they don't need caching. However, the subsequent operation `generateRecurringInstances()` which loops through all events/tasks, instantiates multiple child instances, and adds them to a new list *is* an expensive computation that runs on every data read (which happens frequently as Riverpod providers read this data). Caching the result of this computation prevents redundant work and unnecessary object creation.
+**Action:** When working with Hive, while the direct box values are fast to access, any secondary processing or transformation (like generating recurrences) should be cached in memory. Ensure the cache is invalidated whenever the underlying Hive box is modified (`put`, `delete`, `clear`). Also, return `.toList()` from the cache to prevent consumers from mutating the cached list.
