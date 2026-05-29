@@ -16,7 +16,25 @@ class HiveService {
 
   bool _initialized = false;
 
+  // Caches para instancias generadas
+  List<Evento>? _cachedEventos;
+  List<Tarea>? _cachedTareas;
+
+  void _invalidateEventosCache() {
+    _cachedEventos = null;
+  }
+
+  void _invalidateTareasCache() {
+    _cachedTareas = null;
+  }
+
+  void _invalidateCache() {
+    _cachedEventos = null;
+    _cachedTareas = null;
+  }
+
   /// Inicializa Hive y registra adapters
+
   Future<void> initialize() async {
     if (_initialized) return;
 
@@ -69,11 +87,16 @@ class HiveService {
   /// Guarda o actualiza un evento
   Future<void> saveEvento(Evento evento) async {
     await eventosBoxInstance.put(evento.id, evento);
+    _invalidateEventosCache();
   }
 
   /// Obtiene todos los eventos (incluyendo instancias recurrentes generadas)
   List<Evento> getAllEventos() {
-    final eventos = eventosBoxInstance.values.toList();
+    if (_cachedEventos != null) {
+      return _cachedEventos!.toList();
+    }
+
+    final eventos = eventosBoxInstance.values;
     final allInstances = <Evento>[];
 
     for (var evento in eventos) {
@@ -84,7 +107,8 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    _cachedEventos = allInstances;
+    return allInstances.toList();
   }
 
   /// Obtiene un evento por ID
@@ -95,6 +119,7 @@ class HiveService {
   /// Elimina un evento
   Future<void> deleteEvento(String id) async {
     await eventosBoxInstance.delete(id);
+    _invalidateEventosCache();
   }
 
   /// Obtiene eventos de un día específico
@@ -112,11 +137,16 @@ class HiveService {
   /// Guarda o actualiza una tarea
   Future<void> saveTarea(Tarea tarea) async {
     await tareasBoxInstance.put(tarea.id, tarea);
+    _invalidateTareasCache();
   }
 
   /// Obtiene todas las tareas (incluyendo instancias recurrentes generadas)
   List<Tarea> getAllTareas() {
-    final tareas = tareasBoxInstance.values.toList();
+    if (_cachedTareas != null) {
+      return _cachedTareas!.toList();
+    }
+
+    final tareas = tareasBoxInstance.values;
     final allInstances = <Tarea>[];
 
     for (var tarea in tareas) {
@@ -127,7 +157,8 @@ class HiveService {
       }
     }
 
-    return allInstances;
+    _cachedTareas = allInstances;
+    return allInstances.toList();
   }
 
   /// Obtiene una tarea por ID
@@ -138,6 +169,7 @@ class HiveService {
   /// Elimina una tarea
   Future<void> deleteTarea(String id) async {
     await tareasBoxInstance.delete(id);
+    _invalidateTareasCache();
   }
 
   /// Obtiene tareas de un día específico
@@ -156,7 +188,8 @@ class HiveService {
     final allTareas = getAllTareas();
 
     return allTareas.where((tarea) {
-      return tarea.fecha.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+      return tarea.fecha
+              .isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
           tarea.fecha.isBefore(endOfWeek);
     }).toList();
   }
@@ -198,6 +231,7 @@ class HiveService {
     await eventosBoxInstance.clear();
     await tareasBoxInstance.clear();
     await contactosBoxInstance.clear();
+    _invalidateCache();
   }
 
   /// Cierra todas las cajas
