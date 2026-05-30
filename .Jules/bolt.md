@@ -1,0 +1,3 @@
+## 2024-11-20 - Cache generated recurring instances in HiveService
+**Learning:** `getAllEventos` and `getAllTareas` regenerate recurring instances dynamically on every call, which is expensive and gets called frequently during UI rendering, filtering, and searching. Attempting to return `List.unmodifiable` on mutable caches causes runtime crashes.
+**Action:** Added `_cachedEventos` and `_cachedTareas` to cache the generated instances, checking if they exist before rebuilding. Cached as standard lists but copied via `.toList()` when returning to avoid mutations breaking the cache. `_invalidateCache` is explicitly called in `save`, `delete`, and `clearAll` operations.
