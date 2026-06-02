@@ -1,0 +1,3 @@
+## 2024-06-02 - Cache Recurring Instances Generation in HiveService
+**Learning:** `HiveService` calls `generateRecurringInstances()` for every parent event/task on every data read, leading to heavy redundant processing during frequent UI rebuilds, as `getAllEventos()` and `getAllTareas()` return newly constructed lists.
+**Action:** Implemented caching for the generated lists (`_cachedEventos` and `_cachedTareas`), returning `toList()` copies, and explicitly invalidating the cache in all modifying operations (`save`, `delete`, `clearAll`). This drastically reduces synchronous processing overhead on reads.
