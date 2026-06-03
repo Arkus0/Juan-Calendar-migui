@@ -1,0 +1,3 @@
+## 2024-05-24 - [HiveService] Caching generated recurring instances
+**Learning:** Returning a raw unmodifiable list view of generated events (`generateRecurringInstances()`) on every request causes immense UI jank on screens that rebuild frequently (like Calendar), but caching it as unmodifiable causes runtime mutability crashes when the UI tries to modify it internally.
+**Action:** When caching lists of objects that must be modified or filtered (e.g., `Evento` or `Tarea`), maintain an internal list cache (`_cachedEventos = allInstances`) but ALWAYS return a copy of the list (`return allInstances.toList()`) to prevent both heavy regeneration and mutability errors.
