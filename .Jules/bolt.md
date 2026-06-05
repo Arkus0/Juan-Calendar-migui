@@ -1,0 +1,3 @@
+## 2026-06-05 - Cache generated recurring instances in HiveService
+**Learning:** In HiveService, generating recurring instances inside getAllEventos() and getAllTareas() is computationally expensive and causes redundant loops on every get operation.
+**Action:** Caching the generated lists avoids repeating this expensive work. Crucially, we must always return a copy via `.toList()` rather than the direct mutable cache to prevent runtime immutability crashes or accidental modifications by consumers, while ensuring any data modification operations (save/delete/clearAll) call `_invalidateCache()` to maintain consistency.
