@@ -1,0 +1,3 @@
+## 2026-06-06 - Cache generated recurring instances with `.toList()`
+**Learning:** `getAllEventos` and `getAllTareas` regenerate recurring instances every time they are called. Since the DataProviders invoke these frequently, this creates a significant redundant processing bottleneck.
+**Action:** When caching these generated lists in `HiveService`, cache them as normal lists and always return copies via `.toList()` instead of `List.unmodifiable()`, to avoid runtime immutability crashes while preventing mutability of the cache state itself. Any mutating method on the Hive box must explicitly call `_invalidateCache()`.
