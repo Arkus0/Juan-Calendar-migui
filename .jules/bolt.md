@@ -1,0 +1,3 @@
+## 2026-06-07 - Memoization for Hive queries with recurrent instances
+**Learning:** `getAllEventos()` and `getAllTareas()` in `HiveService` are expensive because they iterate through all stored objects and generate recurring instances dynamically every time they are called. This causes O(N) re-calculation of recurrences during frequent UI renders or filtering. Replacing this with simple list caching prevents unnecessary recurrence generation.
+**Action:** Always memoize computationally expensive database reads, especially when they involve expanding recurrent data structures dynamically, and invalidate the cache upon writes. Always return copies (`.toList()`) from the cache to avoid runtime mutability issues.
