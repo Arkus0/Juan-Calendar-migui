@@ -1,0 +1,3 @@
+## 2024-06-09 - Expandable Interactive Area & Dynamic Semantic Labels for List Checkboxes
+**Learning:** Forcing users to tap exclusively on small checkbox widgets inside list tiles degrades usability. In addition, static or non-existent labels obscure context for screen readers. Expanding the tap area to the entire ListTile greatly enhances the mobile experience, and pairing it with a dynamic semanticLabel reflecting both identity and action clarifies accessibility.
+**Action:** When nesting Checkboxes in ListTiles, map `ListTile.onTap` to invert the checkbox's state and attach a dynamically generated `semanticLabel` on the Checkbox describing the item and the subsequent action (e.g., 'Mark [item] as pending').
