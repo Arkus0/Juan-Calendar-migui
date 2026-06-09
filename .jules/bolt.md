@@ -1,0 +1,3 @@
+## 2024-05-18 - [Optimization] Cache generated Hive values
+**Learning:** Raw Hive `.values.toList()` queries like `getAllEventos()` and `getAllTareas()` can cause significant performance overhead because they re-iterate, generate recurring instances, and create new lists upon every call (which happens frequently via providers).
+**Action:** Implemented explicit caching arrays (`_cachedEventos`, `_cachedTareas`) that are populated once and invalidated only on mutation (save, delete, clearAll), returning a copy (`.toList()`) to consumers to prevent mutability crashes while avoiding redundant instance generation calculations.
