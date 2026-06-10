@@ -1,0 +1,3 @@
+## 2024-06-10 - Hive Cache Learning
+**Learning:** Returning `List.unmodifiable` for cached lists of recurring items causes mutability crashes when the UI tries to modify them or state managers rebuild. Also, generating recurring instances synchronously on every call is a major bottleneck (e.g., `getAllEventos` loops through all events and computes their recurrences up to a year out every time `getEventosForDate` is called).
+**Action:** When creating a caching layer for generated items (like instances), always store them as a normal list and return a copy via `.toList()`. Never use `.unmodifiable()`.
