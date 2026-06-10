@@ -13,9 +13,13 @@ class TaskCard extends StatelessWidget {
       elevation: 1,
       margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
       child: ListTile(
+        onTap: onToggle != null ? () => onToggle!(!tarea.completada) : null,
         leading: Checkbox(
           value: tarea.completada,
           onChanged: onToggle,
+          semanticLabel: tarea.completada
+              ? "Marcar ${tarea.descripcion} como pendiente"
+              : "Marcar ${tarea.descripcion} como completada",
         ),
         title: Text(
           tarea.descripcion,
