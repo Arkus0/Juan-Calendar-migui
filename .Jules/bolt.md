@@ -1,0 +1,1 @@
+## 2024-06-11 - [HiveService] **Learning:** Repeated list generation and filtering on Hive values causes unnecessary overhead and high CPU usage when queried repeatedly. **Action:** Cache the resulting list and invalidate the cache when items are added, deleted, or cleared. Return a copy (`toList()`) from the cache to prevent consumers mutating internal state.
