@@ -1,0 +1,5 @@
+## 2024-05-18 - Caching Hive.values queries with toList()
+
+**Learning:** Caching raw Hive `box.values.toList()` queries is generally an anti-pattern as Hive boxes are already entirely in-memory, making the `toList()` overhead negligible. However, when complex, expensive operations are applied to these queries before returning the result (such as generating all recurring instances in memory dynamically on every request via `getAllEventos()` and `getAllTareas()`), caching the computed outcome becomes extremely valuable to prevent performance bottlenecks.
+
+**Action:** Identify expensive post-processing operations applied to Hive query results before returning them. If the post-processing is computationally heavy (like creating many recurring instances objects), cache the result of the entire computation, not just the Hive query itself. Return the cached result using `.toList()` to protect against internal cache mutations, and explicitly invalidate the cache when the underlying Hive box is modified.
