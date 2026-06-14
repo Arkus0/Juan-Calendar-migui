@@ -40,7 +40,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   void initState() {
     super.initState();
     final e = widget.evento;
-    _titleController = TextEditingController(text: e?.titulo ?? widget.initialTitle ?? '');
+    _titleController =
+        TextEditingController(text: e?.titulo ?? widget.initialTitle ?? '');
     _placeController = TextEditingController(text: e?.lugar ?? '');
     _notesController = TextEditingController(text: e?.notas ?? '');
     _type = e?.tipo ?? widget.initialType ?? 'bolo';
@@ -130,7 +131,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
 
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await WhatsAppService().sendDossier(phone: contact.telefono, message: message);
+      await WhatsAppService()
+          .sendDossier(phone: contact.telefono, message: message);
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.toString())));
     }
@@ -212,7 +214,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             ),
             const SizedBox(height: 16),
             ListTile(
-              title: Text('Inicio: ${DateFormat('dd/MM/yyyy HH:mm').format(_startDate)}'),
+              title: Text(
+                  'Inicio: ${DateFormat('dd/MM/yyyy HH:mm').format(_startDate)}'),
               trailing: const Icon(Icons.calendar_today),
               onTap: () => _selectDateTime(true),
             ),
@@ -243,7 +246,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             // Sección Dossier si es 'bolo'
             if (_type == 'bolo') ...[
               const Divider(height: 32),
-              const Text('Enviar Dossier', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const Text('Enviar Dossier',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               Row(
                 children: [
                   Expanded(
@@ -251,15 +255,20 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                       initialValue: _selectedContactId,
                       hint: const Text('Seleccionar Contacto'),
                       items: contacts.map((c) {
-                        return DropdownMenuItem(value: c.id, child: Text(c.nombre));
+                        return DropdownMenuItem(
+                            value: c.id, child: Text(c.nombre));
                       }).toList(),
                       onChanged: (v) => setState(() => _selectedContactId = v),
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.person_add),
+                    tooltip: 'Crear nuevo contacto',
                     onPressed: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const ContactFormScreen()));
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ContactFormScreen()));
                     },
                   ),
                 ],
