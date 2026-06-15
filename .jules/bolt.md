@@ -1,0 +1,3 @@
+## 2024-06-15 - Cached Event Generation
+**Learning:** Caching computationally heavy post-processing like generating recurring instances based on Hive data avoids massive repetitive computations (e.g., generating occurrences for an entire year across multiple methods repeatedly on each render cycle).
+**Action:** When a method generates multiple recurring instances on the fly and is called frequently by providers or search loops, cache the resulting list locally in the service and invalidate it manually upon `save`, `delete`, or `clearAll` operations. Always return `.toList()` from the cache to prevent consumers from accidentally modifying the cached state.
