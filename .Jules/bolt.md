@@ -1,0 +1,3 @@
+## 2024-05-28 - [Performance: HiveService List Generation Caching]
+**Learning:** Generating recurring instances dynamically inside a getter (`getAllEventos()`, `getAllTareas()`) is incredibly computationally expensive when called frequently, such as during keystrokes in `searchAll`. This creates massive UI thread blocking and jank.
+**Action:** Cache the resulting generated list and return a defensive copy (`.toList()`) instead. Never return a direct reference or use `List.unmodifiable` (causes runtime crashes). Ensure all write operations (save, delete, clear) invalidate the respective caches properly to avoid stale data.
