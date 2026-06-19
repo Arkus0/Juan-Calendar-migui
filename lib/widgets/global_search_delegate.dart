@@ -69,13 +69,19 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
             Icon(
               Icons.search,
               size: 64,
-              color: Theme.of(context).colorScheme.onSurface.withAlpha((0.3 * 255).round()),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withAlpha((0.3 * 255).round()),
             ),
             const SizedBox(height: 16),
             Text(
               'Busca eventos, tareas o contactos',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withAlpha((0.5 * 255).round()),
                 fontSize: 16,
               ),
             ),
@@ -109,13 +115,19 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
             Icon(
               Icons.search_off,
               size: 64,
-              color: Theme.of(context).colorScheme.onSurface.withAlpha((0.3 * 255).round()),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withAlpha((0.3 * 255).round()),
             ),
             const SizedBox(height: 16),
             Text(
               'No se encontraron resultados',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withAlpha((0.5 * 255).round()),
                 fontSize: 16,
               ),
             ),
@@ -124,31 +136,62 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       );
     }
 
-    return ListView(
-      children: [
-        if (eventos.isNotEmpty) ...[
-          _buildSectionHeader(context, 'Eventos', eventos.length),
-          ...eventos.map((evento) => _buildEventoTile(context, evento)),
-          const Divider(),
-        ],
-        if (tareas.isNotEmpty) ...[
-          _buildSectionHeader(context, 'Tareas', tareas.length),
-          ...tareas.map((tarea) => _buildTareaTile(context, tarea)),
-          const Divider(),
-        ],
-        if (contactos.isNotEmpty) ...[
-          _buildSectionHeader(context, 'Contactos', contactos.length),
-          ...contactos.map((contacto) => _buildContactoTile(context, contacto)),
-        ],
-        const SizedBox(height: 16),
-      ],
+    // ⚡ Bolt Optimization: Flatten data entities into a list and construct widgets
+    // lazily in the itemBuilder to prevent stuttering with many search results.
+    final items = <dynamic>[];
+
+    if (eventos.isNotEmpty) {
+      items
+          .add({'type': 'header', 'title': 'Eventos', 'count': eventos.length});
+      items.addAll(eventos);
+      items.add({'type': 'divider'});
+    }
+
+    if (tareas.isNotEmpty) {
+      items.add({'type': 'header', 'title': 'Tareas', 'count': tareas.length});
+      items.addAll(tareas);
+      items.add({'type': 'divider'});
+    }
+
+    if (contactos.isNotEmpty) {
+      items.add(
+          {'type': 'header', 'title': 'Contactos', 'count': contactos.length});
+      items.addAll(contactos);
+    }
+
+    items.add({'type': 'footer'});
+
+    return ListView.builder(
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+
+        if (item is Evento) return _buildEventoTile(context, item);
+        if (item is Tarea) return _buildTareaTile(context, item);
+        if (item is Contacto) return _buildContactoTile(context, item);
+
+        if (item is Map) {
+          if (item['type'] == 'header') {
+            return _buildSectionHeader(context, item['title'], item['count']);
+          } else if (item['type'] == 'divider') {
+            return const Divider();
+          } else if (item['type'] == 'footer') {
+            return const SizedBox(height: 16);
+          }
+        }
+
+        return const SizedBox.shrink();
+      },
     );
   }
 
   Widget _buildSectionHeader(BuildContext context, String title, int count) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: Theme.of(context).colorScheme.surfaceContainerHighest.withAlpha((0.3 * 255).round()),
+      color: Theme.of(context)
+          .colorScheme
+          .surfaceContainerHighest
+          .withAlpha((0.3 * 255).round()),
       child: Row(
         children: [
           Text(
@@ -163,7 +206,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withAlpha((0.1 * 255).round()),
+              color: Theme.of(context)
+                  .colorScheme
+                  .primary
+                  .withAlpha((0.1 * 255).round()),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -213,7 +259,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.5 * 255).round()),
       ),
       onTap: () {
         close(context, '');
@@ -260,7 +309,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.5 * 255).round()),
       ),
       onTap: () {
         close(context, '');
@@ -277,7 +329,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
   Widget _buildContactoTile(BuildContext context, Contacto contacto) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: Theme.of(context).colorScheme.primary.withAlpha((0.2 * 255).round()),
+        backgroundColor: Theme.of(context)
+            .colorScheme
+            .primary
+            .withAlpha((0.2 * 255).round()),
         child: Text(
           contacto.nombre[0].toUpperCase(),
           style: TextStyle(
@@ -303,7 +358,10 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: Theme.of(context).colorScheme.onSurface.withAlpha((0.5 * 255).round()),
+        color: Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withAlpha((0.5 * 255).round()),
       ),
       onTap: () {
         close(context, '');
