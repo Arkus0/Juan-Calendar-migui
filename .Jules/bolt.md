@@ -1,0 +1,3 @@
+## 2024-06-19 - Replacing eager ListView with ListView.builder
+**Learning:** Many list screens and widgets dynamically construct large arrays of `Widget` elements and pass them directly into a standard eager `ListView`. A previous optimization attempt simply wrapped the eager array generator inside `ListView.builder(itemBuilder: (ctx, i) => widgets[i])`, which is a placebo that still constructs everything synchronously upfront.
+**Action:** True lazy rendering requires extracting the data items (models, strings, maps) into an intermediate list, and doing the actual transformation to `Widget` (e.g. `TaskCard`, `ListTile`) exclusively *inside* the `itemBuilder` callback.
