@@ -1,0 +1,3 @@
+## 2024-06-23 - Caching computed recurring instances in HiveService
+**Learning:** In Flutter applications, dynamically computing recurring instances inside getter methods like `getAllEventos()` on every call (e.g. during screen re-renders) causes severe UI jank because the logic block (generating and flat-mapping instances) runs synchronously.
+**Action:** Cache the resulting collection in a private variable (`_cachedEventos`), invalidate it explicitly upon CUD operations (Create, Update, Delete) via private invalidation methods (`_invalidateEventosCache`), and always return a `.toList()` copy of the cache to avoid unintended mutations.
