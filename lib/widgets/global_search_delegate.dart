@@ -124,24 +124,53 @@ class GlobalSearchDelegate extends SearchDelegate<String> {
       );
     }
 
-    return ListView(
-      children: [
-        if (eventos.isNotEmpty) ...[
-          _buildSectionHeader(context, 'Eventos', eventos.length),
-          ...eventos.map((evento) => _buildEventoTile(context, evento)),
-          const Divider(),
-        ],
-        if (tareas.isNotEmpty) ...[
-          _buildSectionHeader(context, 'Tareas', tareas.length),
-          ...tareas.map((tarea) => _buildTareaTile(context, tarea)),
-          const Divider(),
-        ],
-        if (contactos.isNotEmpty) ...[
-          _buildSectionHeader(context, 'Contactos', contactos.length),
-          ...contactos.map((contacto) => _buildContactoTile(context, contacto)),
-        ],
-        const SizedBox(height: 16),
-      ],
+    // ⚡ Bolt: Generates a flattened list of plain data items to enable lazy rendering
+    List<Object> searchItems = [];
+
+    if (eventos.isNotEmpty) {
+      searchItems.add({'type': 'header', 'title': 'Eventos', 'count': eventos.length});
+      searchItems.addAll(eventos);
+      searchItems.add({'type': 'divider'});
+    }
+
+    if (tareas.isNotEmpty) {
+      searchItems.add({'type': 'header', 'title': 'Tareas', 'count': tareas.length});
+      searchItems.addAll(tareas);
+      searchItems.add({'type': 'divider'});
+    }
+
+    if (contactos.isNotEmpty) {
+      searchItems.add({'type': 'header', 'title': 'Contactos', 'count': contactos.length});
+      searchItems.addAll(contactos);
+    }
+
+    if (searchItems.isNotEmpty) {
+       searchItems.add({'type': 'spacer'});
+    }
+
+    return ListView.builder(
+      itemCount: searchItems.length,
+      itemBuilder: (context, index) {
+        final item = searchItems[index];
+
+        if (item is Map) {
+          if (item['type'] == 'header') {
+            return _buildSectionHeader(context, item['title'] as String, item['count'] as int);
+          } else if (item['type'] == 'divider') {
+            return const Divider();
+          } else if (item['type'] == 'spacer') {
+            return const SizedBox(height: 16);
+          }
+        } else if (item is Evento) {
+          return _buildEventoTile(context, item);
+        } else if (item is Tarea) {
+          return _buildTareaTile(context, item);
+        } else if (item is Contacto) {
+          return _buildContactoTile(context, item);
+        }
+
+        return const SizedBox.shrink();
+      },
     );
   }
 
