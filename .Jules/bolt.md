@@ -1,0 +1,3 @@
+## 2024-06-12 - [Cache computationally expensive recurring instances generator]
+**Learning:** In Flutter apps using Hive, while fetching `.values.toList()` is generally cheap, applying heavy post-processing (like parsing recurrences via `generateRecurringInstances()`) on every request causes huge UI overhead—especially when triggered sequentially by features like `GlobalSearchDelegate` on every keystroke.
+**Action:** When a method applies computationally heavy operations on top of a DB query, cache the computed output list (not the raw query). Always return a copy via `.toList()` to prevent callers from modifying the cached state, and introduce explicit cache invalidation in mutator methods (save/delete).
