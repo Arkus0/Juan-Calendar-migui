@@ -1,0 +1,3 @@
+## 2025-06-29 - Cache Recurring Instances Computation
+**Learning:** Generating recurring instances using `.generateRecurringInstances()` on every list fetch (`getAllEventos`, `getAllTareas`) is CPU intensive. Caching this heavily post-processed computation as a normal List and returning a copy via `.toList()` avoids repeated overhead and runtime immutability crashes while preventing external mutation.
+**Action:** Implement memory cache for heavily post-processed computations and ensure cache invalidation on any write operation to the underlying data source. Always return a copy via `.toList()`.
