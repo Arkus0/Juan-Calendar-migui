@@ -97,6 +97,7 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
             if (widget.contacto == null) // Only show option for new contacts
               SwitchListTile(
                 title: const Text('Guardar también en agenda del móvil'),
+                subtitle: const Text('Agrega este contacto a los contactos de tu dispositivo'),
                 value: _saveToDevice,
                 onChanged: (v) => setState(() => _saveToDevice = v),
               ),
