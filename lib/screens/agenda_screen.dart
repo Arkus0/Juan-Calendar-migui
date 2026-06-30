@@ -29,18 +29,15 @@ class AgendaScreen extends ConsumerWidget {
       return d1.year == d2.year && d1.month == d2.month && d1.day == d2.day;
     }
 
-    List<Widget> buildTaskList() {
+    // ⚡ Bolt: Modificamos buildTaskList para que retorne los datos puros en lugar de instanciar los Widgets aquí.
+    // Esto nos permite usar ListView.builder y construir cada Widget de forma perezosa solo cuando entra en la pantalla,
+    // mejorando significativamente el rendimiento y reduciendo el consumo de memoria en listas largas.
+    List<dynamic> buildTaskList() {
       List<Tarea> filteredTasks = [];
 
       if (viewMode == AgendaViewMode.day) {
         filteredTasks = tasks.where((t) => isSameDate(t.fecha, selectedDate)).toList();
-        if (filteredTasks.isEmpty) {
-           return [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas para hoy")))];
-        }
-        return filteredTasks.map((t) => TaskCard(
-          tarea: t,
-          onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-        )).toList();
+        return filteredTasks;
 
       } else if (viewMode == AgendaViewMode.week) {
         final start = getStartOfWeek(selectedDate);
@@ -61,18 +58,12 @@ class AgendaScreen extends ConsumerWidget {
           grouped.putIfAbsent(dateStr, () => []).add(t);
         }
 
-        List<Widget> widgets = [];
+        List<dynamic> items = [];
         grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
+          items.add(key);
+          items.addAll(value);
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas esta semana")))] : widgets;
+        return items;
 
       } else {
         // Month
@@ -89,20 +80,16 @@ class AgendaScreen extends ConsumerWidget {
           grouped.putIfAbsent(weekStr, () => []).add(t);
         }
 
-        List<Widget> widgets = [];
+        List<dynamic> items = [];
         grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
+          items.add({'text': key, 'isMonth': true});
+          items.addAll(value);
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas este mes")))] : widgets;
+        return items;
       }
     }
+
+    final listItems = buildTaskList();
 
     return Scaffold(
       body: Column(
@@ -126,9 +113,43 @@ class AgendaScreen extends ConsumerWidget {
              child: Text("Fecha seleccionada: ${DateFormat('d/MM/yyyy').format(selectedDate)}", style: const TextStyle(color: Colors.grey)),
           ),
           Expanded(
-            child: ListView(
-              children: buildTaskList(),
-            ),
+            // ⚡ Bolt: Usamos ListView.builder para cargar los elementos perezosamente (Lazy Loading)
+            child: listItems.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      viewMode == AgendaViewMode.day
+                        ? "No hay tareas para hoy"
+                        : (viewMode == AgendaViewMode.week
+                            ? "No hay tareas esta semana"
+                            : "No hay tareas este mes")
+                    )
+                  )
+                )
+              : ListView.builder(
+                  itemCount: listItems.length,
+                  itemBuilder: (context, index) {
+                    final item = listItems[index];
+                    if (item is Tarea) {
+                      return TaskCard(
+                        tarea: item,
+                        onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(item.id),
+                      );
+                    } else if (item is String) {
+                      return Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(item, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      );
+                    } else if (item is Map) {
+                      return Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(item['text'], style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
           ),
         ],
       ),
