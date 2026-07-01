@@ -1,0 +1,3 @@
+## 2025-02-18 - Caching Computed Hive Queries
+**Learning:** Do not cache raw Hive `.values.toList()` queries (e.g., `getAllContactos()`) as the in-memory overhead is negligible. However, if computationally heavy post-processing (like generating recurring instances) is applied before returning the result, do cache the computed outcome as a normal List and return a copy via `.toList()`.
+**Action:** In `HiveService`, cache generated `Evento` and `Tarea` instances separately (`_cachedEventos`, `_cachedTareas`). Any operation that modifies the underlying Hive boxes must explicitly call their respective invalidation methods (e.g., `_invalidateEventosCache()` or `_invalidateTareasCache()`) to prevent cross-invalidation and ensure the UI reflects changes.
