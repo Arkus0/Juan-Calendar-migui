@@ -1,0 +1,3 @@
+## 2024-05-24 - HiveService event and task caching
+**Learning:** `getAllEventos` and `getAllTareas` were re-calculating all recurring instances synchronously every time they were called (e.g. from state providers). This can become a huge performance bottleneck as the number of events/tasks grows, particularly with recurrences expanding up to a year out.
+**Action:** Implemented caching for computed instances lists in `HiveService`, adding `_cachedEventos` and `_cachedTareas`. Ensure caches are explicitly invalidated (e.g., `_invalidateEventosCache`) on any operation that mutates the database (save, delete, clear).
