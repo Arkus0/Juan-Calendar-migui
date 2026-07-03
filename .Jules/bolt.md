@@ -1,0 +1,3 @@
+## 2024-07-03 - Cache Hive queries that map objects dynamically
+**Learning:** Returning dynamically generated instances over a full Hive list inside `getAllEventos()` and `getAllTareas()` causes heavy CPU consumption and lag when recalculating recurrences over every UI rebuild. Caching the resulting generated list and invalidating it on box mutations drastically improves performance compared to repeatedly calling `.generateRecurringInstances()` which maps over strings, dates, and math logic.
+**Action:** When a Hive box query also maps to expand results dynamically (e.g., generating recurrences), cache the outcome list and attach invalidations (`_cached = null`) to the specific mutators (`save`, `delete`, `clearAll`). Only return the cached array when `!= null`.
