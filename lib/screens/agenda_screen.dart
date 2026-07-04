@@ -29,18 +29,12 @@ class AgendaScreen extends ConsumerWidget {
       return d1.year == d2.year && d1.month == d2.month && d1.day == d2.day;
     }
 
-    List<Widget> buildTaskList() {
+    List<dynamic> buildTaskItems() {
       List<Tarea> filteredTasks = [];
 
       if (viewMode == AgendaViewMode.day) {
         filteredTasks = tasks.where((t) => isSameDate(t.fecha, selectedDate)).toList();
-        if (filteredTasks.isEmpty) {
-           return [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas para hoy")))];
-        }
-        return filteredTasks.map((t) => TaskCard(
-          tarea: t,
-          onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-        )).toList();
+        return filteredTasks;
 
       } else if (viewMode == AgendaViewMode.week) {
         final start = getStartOfWeek(selectedDate);
@@ -61,18 +55,12 @@ class AgendaScreen extends ConsumerWidget {
           grouped.putIfAbsent(dateStr, () => []).add(t);
         }
 
-        List<Widget> widgets = [];
+        List<dynamic> items = [];
         grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
+          items.add(key);
+          items.addAll(value);
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas esta semana")))] : widgets;
+        return items;
 
       } else {
         // Month
@@ -89,19 +77,22 @@ class AgendaScreen extends ConsumerWidget {
           grouped.putIfAbsent(weekStr, () => []).add(t);
         }
 
-        List<Widget> widgets = [];
+        List<dynamic> items = [];
         grouped.forEach((key, value) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(key, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
-          ));
-          widgets.addAll(value.map((t) => TaskCard(
-            tarea: t,
-            onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(t.id),
-          )));
+          items.add({'header': key, 'color': Colors.blue});
+          items.addAll(value);
         });
-        return widgets.isEmpty ? [const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No hay tareas este mes")))] : widgets;
+        return items;
       }
+    }
+
+    final taskItems = buildTaskItems();
+
+    Widget buildEmptyState() {
+      String msg = "No hay tareas para hoy";
+      if (viewMode == AgendaViewMode.week) msg = "No hay tareas esta semana";
+      if (viewMode == AgendaViewMode.month) msg = "No hay tareas este mes";
+      return Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(msg)));
     }
 
     return Scaffold(
@@ -126,9 +117,31 @@ class AgendaScreen extends ConsumerWidget {
              child: Text("Fecha seleccionada: ${DateFormat('d/MM/yyyy').format(selectedDate)}", style: const TextStyle(color: Colors.grey)),
           ),
           Expanded(
-            child: ListView(
-              children: buildTaskList(),
-            ),
+            child: taskItems.isEmpty
+                ? buildEmptyState()
+                : ListView.builder(
+                    itemCount: taskItems.length,
+                    itemBuilder: (context, index) {
+                      final item = taskItems[index];
+                      if (item is Tarea) {
+                        return TaskCard(
+                          tarea: item,
+                          onToggle: (_) => ref.read(tasksProvider.notifier).toggleTarea(item.id),
+                        );
+                      } else if (item is String) {
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(item, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        );
+                      } else if (item is Map) {
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(item['header'] as String, style: TextStyle(fontWeight: FontWeight.bold, color: item['color'] as Color)),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
           ),
         ],
       ),
