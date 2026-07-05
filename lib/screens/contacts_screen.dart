@@ -40,6 +40,7 @@ class ContactsScreen extends ConsumerWidget {
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'contacts_fab',
+        tooltip: 'Añadir nuevo contacto',
         onPressed: () {
           Navigator.push(
             context,
