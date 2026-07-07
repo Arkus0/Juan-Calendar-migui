@@ -1,0 +1,3 @@
+## 2025-01-20 - Refactored ListView to ListView.builder for performance
+**Learning:** When refactoring a `ListView` to `ListView.builder` in Flutter for heterogeneous lists (e.g. section headers and task items), do not eagerly map the models to `Widget`s inside the data gathering function. Returning a list of fully built Widgets defeats the lazy-loading nature of `ListView.builder`. Instead, map the sections and models to an intermediate list of primitive types (like Strings for headers, and object models for items). The actual Widget instantiation should only occur inside the `itemBuilder` block.
+**Action:** Always compute a flattened list of plain data elements first and defer the instantiation of `Widget` elements exclusively to the `itemBuilder` callback.
